@@ -4,6 +4,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
+  cleanHints,
   cleanName,
   drawMatches,
   nameKey,
@@ -135,9 +136,56 @@ describe('name cleaning', () => {
     expect(nameKey('JOSÉ')).toBe(nameKey('josé'));
   });
 
+  it('collapses pasted tabs and line breaks before stripping, so words stay apart', () => {
+    expect(cleanName('Mary\tJane')).toBe('Mary Jane');
+    expect(cleanName('Mary\r\nJane')).toBe('Mary Jane');
+  });
+
+  it('strips invisible characters that make look-alike names', () => {
+    expect(cleanName('Ann\u200B')).toBe('Ann'); // zero-width space
+    expect(cleanName('\u202Enna')).toBe('nna'); // right-to-left override
+    expect(cleanName('\uFEFFAnn\u00AD')).toBe('Ann'); // BOM, soft hyphen
+    expect(cleanName('Ali\u200F')).toBe('Ali'); // right-to-left mark
+    expect(cleanName('Ali\u2060\u061C')).toBe('Ali');
+    expect(cleanName('A \u200B B')).toBe('A B'); // no double space left behind
+    expect(nameKey('Ali\u200E')).toBe(nameKey('ali'));
+  });
+
+  it('turns a name made only of blank-looking fillers into an empty name', () => {
+    expect(cleanName('\u3164\u3164')).toBe('');
+    expect(cleanName('\u115F\u1160\u180E')).toBe('');
+  });
+
+  it('keeps ZWNJ (Persian, Indic names), ZWJ emoji and flag emoji', () => {
+    const persian = '\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645';
+    expect(cleanName(persian)).toBe(persian);
+    const family = 'Fam \u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+    expect(cleanName(family)).toBe(family);
+    const england = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}';
+    expect(cleanName(`${england} Tom`)).toBe(`${england} Tom`);
+  });
+
   it('counts emoji as one character', () => {
     expect(textLength('🎁')).toBe(1);
     expect(textLength('ab🎄')).toBe(3);
+  });
+});
+
+describe('hint cleaning', () => {
+  it('keeps line breaks, normalising CRLF and lone CR', () => {
+    expect(cleanHints('books\nsocks')).toBe('books\nsocks');
+    expect(cleanHints('books\r\nsocks\rtea')).toBe('books\nsocks\ntea');
+  });
+
+  it('turns tabs into spaces instead of merging words', () => {
+    expect(cleanHints('a\tb')).toBe('a b');
+  });
+
+  it('strips hidden characters but keeps direction marks', () => {
+    expect(cleanHints('jazz\u200B\u202E')).toBe('jazz');
+    expect(cleanHints('book \u200F\u0639\u0631\u0628\u064A')).toBe(
+      'book \u200F\u0639\u0631\u0628\u064A',
+    );
   });
 });
 

@@ -48,17 +48,56 @@ export function textLength(value: string): number {
   return [...value].length;
 }
 
-/** Trims, normalises to NFC and collapses runs of whitespace to a single space. */
+/**
+ * Invisible characters that can disguise text (two names that look identical,
+ * text that renders backwards) and have no place in names or hints:
+ * C0/C1 controls except line feed, soft hyphen, zero-width space, bidi
+ * embeddings/overrides/isolates and the byte-order mark.
+ * Kept on purpose: U+200C (ZWNJ, needed in Persian and Indic names) and
+ * U+200D (ZWJ, needed for emoji like family groups). Emoji tag characters are
+ * kept too (flags such as England's are built from them).
+ */
+const HIDDEN_RE =
+  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+  /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u00AD\u200B\u202A-\u202E\u2066-\u2069\uFEFF]/gu;
+
+/**
+ * Also stripped from names and the group name (but kept in hints, where real
+ * mixed-direction text needs them): direction marks LRM/RLM/ALM, invisible
+ * operators U+2060 to U+2064, and blank-looking fillers (Hangul fillers,
+ * Mongolian vowel separator) that would let a "blank" name pass as unique.
+ */
+const NAME_HIDDEN_RE = /[\u200E\u200F\u061C\u2060-\u2064\u3164\u115F\u1160\u180E]/gu;
+
+/**
+ * Normalises to NFC, collapses whitespace (tabs and line breaks included) to
+ * single spaces, strips hidden characters and trims. Whitespace is collapsed
+ * before stripping so "Mary<tab>Jane" becomes "Mary Jane", not "MaryJane".
+ */
 export function cleanName(raw: string): string {
-  return raw.normalize('NFC').trim().replace(/\s+/gu, ' ');
+  return raw
+    .normalize('NFC')
+    .replace(/\s+/gu, ' ')
+    .replace(HIDDEN_RE, '')
+    .replace(NAME_HIDDEN_RE, '')
+    .replace(/ {2,}/g, ' ')
+    .trim();
 }
 
-/** Trims and normalises to NFC. Line breaks inside hints are kept. */
+/**
+ * Normalises to NFC, keeps line breaks (CRLF and lone CR become LF), turns
+ * tabs into spaces, strips hidden characters and trims.
+ */
 export function cleanHints(raw: string): string {
-  return raw.normalize('NFC').trim();
+  return raw
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, ' ')
+    .replace(HIDDEN_RE, '')
+    .trim();
 }
 
-/** Trims, normalises to NFC and collapses whitespace. */
+/** Same rules as a name. */
 export function cleanGroupName(raw: string): string {
   return cleanName(raw);
 }

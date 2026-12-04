@@ -26,7 +26,7 @@ export default defineConfig(({ command, mode }) => {
     define: { __SITE_URL__: JSON.stringify(url) },
     test: {
       environment: 'node',
-      include: ['src/**/*.test.ts'],
+      include: ['src/**/*.test.{ts,tsx}'],
     },
   };
 });

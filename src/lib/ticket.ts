@@ -28,9 +28,20 @@ export type TicketError =
   /** Not valid base64url, or too short to be a ticket. */
   | 'malformed'
   /** Decryption failed (wrong, tampered or truncated) or the contents are not a valid ticket. */
-  | 'invalid';
+  | 'invalid'
+  /** This browser has no Web Crypto (old browser, or a page not served over https). */
+  | 'unsupported';
 
 export type DecodeResult = { ok: true; payload: TicketPayload } | { ok: false; error: TicketError };
+export type EncodeResult = { ok: true; ticket: string } | { ok: false; error: 'unsupported' };
+
+/**
+ * Web Crypto's subtle API only exists in secure contexts (https or localhost).
+ * Opening the dev server over http://<LAN IP> on a phone is the usual way to hit this.
+ */
+export function isCryptoSupported(): boolean {
+  return typeof globalThis.crypto?.subtle?.encrypt === 'function';
+}
 
 const KEY_BYTES = 16;
 const IV_BYTES = 12;
@@ -72,7 +83,8 @@ async function importKey(raw: Uint8Array<ArrayBuffer>, usage: KeyUsage): Promise
 }
 
 /** Encrypts a payload into a ticket string, using a fresh random key and IV. */
-export async function encodeTicket(payload: TicketPayload): Promise<string> {
+export async function encodeTicket(payload: TicketPayload): Promise<EncodeResult> {
+  if (!isCryptoSupported()) return { ok: false, error: 'unsupported' };
   const key = randomBytes(KEY_BYTES);
   const iv = randomBytes(IV_BYTES);
   const plaintext = new TextEncoder().encode(
@@ -95,7 +107,7 @@ export async function encodeTicket(payload: TicketPayload): Promise<string> {
   out.set(key, 0);
   out.set(iv, KEY_BYTES);
   out.set(cipher, KEY_BYTES + IV_BYTES);
-  return toBase64Url(out);
+  return { ok: true, ticket: toBase64Url(out) };
 }
 
 function isWithin(value: unknown, max: number, allowEmpty: boolean): value is string {
@@ -121,6 +133,7 @@ function parsePayload(json: unknown): TicketPayload | null {
 export async function decodeTicket(ticket: string): Promise<DecodeResult> {
   const bytes = fromBase64Url(ticket.trim());
   if (!bytes || bytes.length < MIN_TICKET_BYTES) return { ok: false, error: 'malformed' };
+  if (!isCryptoSupported()) return { ok: false, error: 'unsupported' };
 
   try {
     const key = await importKey(bytes.slice(0, KEY_BYTES), 'decrypt');
@@ -174,6 +187,8 @@ export function extractTicket(text: string): string | null {
 export async function decodeFromPastedText(text: string): Promise<DecodeResult> {
   const candidates = extractTicketCandidates(text);
   if (candidates.length === 0) return { ok: false, error: 'malformed' };
+  // Checked once up front so a later junk candidate can't hide the real cause.
+  if (!isCryptoSupported()) return { ok: false, error: 'unsupported' };
   let last: DecodeResult = { ok: false, error: 'malformed' };
   for (const candidate of candidates) {
     last = await decodeTicket(candidate);

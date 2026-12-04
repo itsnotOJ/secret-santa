@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MIN_TICKET_CHARS,
   decodeFromPastedText,
   decodeTicket,
   encodeTicket,
   extractTicket,
+  isCryptoSupported,
   extractTicketCandidates,
   fromBase64Url,
   toBase64Url,
@@ -19,6 +20,13 @@ const sample: TicketPayload = {
   hints: 'Likes jazz and dark chocolate',
   group: 'Office 2026',
 };
+
+/** Encodes and unwraps, failing the test if Web Crypto is unavailable. */
+async function encode(payload: TicketPayload): Promise<string> {
+  const result = await encodeTicket(payload);
+  if (!result.ok) throw new Error(result.error);
+  return result.ticket;
+}
 
 /** Flips one bit in the decoded bytes at the given offset and re-encodes. */
 function flipBit(ticket: string, offset: number): string {
@@ -45,7 +53,7 @@ describe('base64url', () => {
 
 describe('encodeTicket / decodeTicket', () => {
   it('round-trips a payload', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     expect(ticket).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(await decodeTicket(ticket)).toEqual({ ok: true, payload: sample });
   });
@@ -58,17 +66,17 @@ describe('encodeTicket / decodeTicket', () => {
       hints: '🎁 Books — not socks!\n¡Ñandú! 👨‍👩‍👧',
       group: 'Família ❤️',
     };
-    expect(await decodeTicket(await encodeTicket(payload))).toEqual({ ok: true, payload });
+    expect(await decodeTicket(await encode(payload))).toEqual({ ok: true, payload });
   });
 
   it('round-trips an empty group and empty hints', async () => {
     const payload: TicketPayload = { ...sample, hints: '', group: '' };
-    expect(await decodeTicket(await encodeTicket(payload))).toEqual({ ok: true, payload });
+    expect(await decodeTicket(await encode(payload))).toEqual({ ok: true, payload });
   });
 
   it('uses a fresh key and IV every time', async () => {
-    const a = await encodeTicket(sample);
-    const b = await encodeTicket(sample);
+    const a = await encode(sample);
+    const b = await encode(sample);
     expect(a).not.toBe(b);
     const ba = fromBase64Url(a) as Uint8Array;
     const bb = fromBase64Url(b) as Uint8Array;
@@ -77,7 +85,7 @@ describe('encodeTicket / decodeTicket', () => {
   });
 
   it('does not contain the names in readable form', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const decoded = new TextDecoder().decode(fromBase64Url(ticket) as Uint8Array);
     expect(decoded).not.toContain('Ann');
     expect(decoded).not.toContain('Ben');
@@ -85,7 +93,7 @@ describe('encodeTicket / decodeTicket', () => {
   });
 
   it('fails cleanly when any part is tampered with', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const length = (fromBase64Url(ticket) as Uint8Array).length;
     // key, iv, first ciphertext byte, last (tag) byte
     for (const offset of [0, 15, 16, 27, 28, length - 1]) {
@@ -94,7 +102,7 @@ describe('encodeTicket / decodeTicket', () => {
   });
 
   it('fails cleanly when truncated', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     // drop whole bytes from the end (4 chars = 3 bytes keeps the base64 valid)
     expect(await decodeTicket(ticket.slice(0, -4))).toEqual({ ok: false, error: 'invalid' });
     // so short it can't be a ticket at all
@@ -134,7 +142,7 @@ describe('encodeTicket / decodeTicket', () => {
   });
 
   it('keeps tickets a sensible size for links', async () => {
-    const ticket = await encodeTicket({
+    const ticket = await encode({
       v: 1,
       from: 'a'.repeat(40),
       to: 'b'.repeat(40),
@@ -147,7 +155,7 @@ describe('encodeTicket / decodeTicket', () => {
 
 describe('extractTicket', () => {
   it('finds the ticket in a full pasted message', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const message = buildMessage({
       group: 'Office 2026',
       name: 'Ann',
@@ -158,19 +166,19 @@ describe('extractTicket', () => {
   });
 
   it('finds the ticket in a bare link, with or without the trailing slash', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     expect(extractTicket(`https://santa.example/r#${ticket}`)).toBe(ticket);
     expect(extractTicket(`https://santa.example/r/#${ticket}`)).toBe(ticket);
   });
 
   it('finds a bare ticket, with surrounding whitespace', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     expect(extractTicket(ticket)).toBe(ticket);
     expect(extractTicket(`\n   ${ticket}  \n`)).toBe(ticket);
   });
 
   it('copes with messy forwarded text and punctuation around the link', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const link = `https://santa.example/r#${ticket}`;
     const messy = [
       `[04/12/2026, 09:14] Organiser: here you go (${link}).`,
@@ -185,7 +193,7 @@ describe('extractTicket', () => {
   });
 
   it('prefers the reveal link over other long tokens', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const noise = 'Z'.repeat(MIN_TICKET_CHARS + 10);
     const text = `ref ${noise} and https://santa.example/r#${ticket}`;
     expect(extractTicketCandidates(text)[0]).toBe(ticket);
@@ -193,7 +201,7 @@ describe('extractTicket', () => {
   });
 
   it('falls back to later candidates when the first does not decode', async () => {
-    const ticket = await encodeTicket(sample);
+    const ticket = await encode(sample);
     const decoy = 'Q'.repeat(MIN_TICKET_CHARS + 4);
     expect(await decodeFromPastedText(`${decoy}\n${ticket}`)).toEqual({
       ok: true,
@@ -211,10 +219,50 @@ describe('extractTicket', () => {
   });
 
   it('reports a tampered ticket inside a message as invalid', async () => {
-    const ticket = flipBit(await encodeTicket(sample), 30);
+    const ticket = flipBit(await encode(sample), 30);
     expect(await decodeFromPastedText(`https://santa.example/r#${ticket}`)).toEqual({
       ok: false,
       error: 'invalid',
     });
+  });
+});
+
+describe('without Web Crypto (non-secure context)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** Keeps getRandomValues (available everywhere) but removes subtle, like http:// pages. */
+  function removeSubtle() {
+    const real = globalThis.crypto;
+    vi.stubGlobal('crypto', { getRandomValues: real.getRandomValues.bind(real) });
+  }
+
+  it('reports supported in the test environment', () => {
+    expect(isCryptoSupported()).toBe(true);
+  });
+
+  it('encodeTicket returns unsupported instead of throwing', async () => {
+    removeSubtle();
+    expect(isCryptoSupported()).toBe(false);
+    expect(await encodeTicket(sample)).toEqual({ ok: false, error: 'unsupported' });
+  });
+
+  it('decodeTicket says unsupported for a valid ticket, not invalid', async () => {
+    const ticket = await encode(sample);
+    removeSubtle();
+    expect(await decodeTicket(ticket)).toEqual({ ok: false, error: 'unsupported' });
+  });
+
+  it('decodeTicket still says malformed for junk', async () => {
+    removeSubtle();
+    expect(await decodeTicket('abc')).toEqual({ ok: false, error: 'malformed' });
+  });
+
+  it('decodeFromPastedText is not masked by a later junk candidate', async () => {
+    const ticket = await encode(sample);
+    removeSubtle();
+    const pasted = `${buildRevealLink('https://x.app', ticket)} and ${'A'.repeat(61)}`;
+    expect(await decodeFromPastedText(pasted)).toEqual({ ok: false, error: 'unsupported' });
   });
 });

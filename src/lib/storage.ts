@@ -11,6 +11,7 @@
  *   matches sitting readable in storage.
  */
 import type { ParticipantInput } from './draw.ts';
+import { randomBytes } from './random.ts';
 
 export const STORAGE_VERSION = 1;
 const PREFIX = `secret-santa:v${STORAGE_VERSION}:`;
@@ -33,6 +34,11 @@ export interface DrawEntry {
 }
 
 export interface SavedDraw {
+  /**
+   * Random id for this draw, kept in storage only (never in a ticket). A tab
+   * still showing an older draw can't mark people sent in a newer one.
+   */
+  id: string;
   groupName: string;
   /** Epoch milliseconds. */
   createdAt: number;
@@ -51,17 +57,28 @@ function memoryStore(): KeyValueStore {
   };
 }
 
+export interface StoreHandle {
+  store: KeyValueStore;
+  /** False when we fell back to memory: nothing survives a reload or a closed tab. */
+  persistent: boolean;
+}
+
 /** Returns localStorage if it actually works, otherwise an in-memory store. */
-export function defaultStore(): KeyValueStore {
+export function defaultStore(): StoreHandle {
   try {
     const ls = globalThis.localStorage;
     const probe = `${PREFIX}probe`;
     ls.setItem(probe, '1');
     ls.removeItem(probe);
-    return ls;
+    return { store: ls, persistent: true };
   } catch {
-    return memoryStore();
+    return { store: memoryStore(), persistent: false };
   }
+}
+
+/** A fresh random draw id (16 hex characters). */
+export function newDrawId(): string {
+  return Array.from(randomBytes(8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -90,6 +107,7 @@ function isDrawEntry(v: unknown): v is DrawEntry {
 export function isSavedDraw(v: unknown): v is SavedDraw {
   return (
     isRecord(v) &&
+    isString(v.id) &&
     isString(v.groupName) &&
     typeof v.createdAt === 'number' &&
     Number.isFinite(v.createdAt) &&
@@ -140,20 +158,64 @@ function remove(store: KeyValueStore, key: string): void {
 // ---------------------------------------------------------------------------
 // public API
 
-export function createStorage(store: KeyValueStore = defaultStore()) {
-  return {
-    loadDraft: (): Draft | null => read(store, STORAGE_KEYS.draft, isDraft),
-    saveDraft: (draft: Draft): boolean => write(store, STORAGE_KEYS.draft, draft),
-    clearDraft: (): void => remove(store, STORAGE_KEYS.draft),
+/** Result of marking someone sent. 'stale' = the saved draw is not the one shown. */
+export type MarkSentResult = 'saved' | 'stale' | 'failed';
 
-    loadDraw: (): SavedDraw | null => read(store, STORAGE_KEYS.draw, isSavedDraw),
-    saveDraw: (draw: SavedDraw): boolean => write(store, STORAGE_KEYS.draw, draw),
-    clearDraw: (): void => remove(store, STORAGE_KEYS.draw),
+/**
+ * @param store   defaults to localStorage (or memory if that's unavailable)
+ * @param persistent only used with an explicit store (tests); see StoreHandle
+ */
+export function createStorage(store?: KeyValueStore, persistent = true) {
+  const handle: StoreHandle = store ? { store, persistent } : defaultStore();
+  const kv = handle.store;
+  const loadDraft = (): Draft | null => read(kv, STORAGE_KEYS.draft, isDraft);
+  const loadDraw = (): SavedDraw | null => read(kv, STORAGE_KEYS.draw, isSavedDraw);
+
+  return {
+    /** False when saves only last until the tab closes (private mode, storage off). */
+    persistent: handle.persistent,
+
+    loadDraft,
+    saveDraft: (draft: Draft): boolean => write(kv, STORAGE_KEYS.draft, draft),
+    clearDraft: (): void => remove(kv, STORAGE_KEYS.draft),
+
+    /**
+     * The names to edit after "Edit & reshuffle". The draft is kept while a
+     * draw exists, so normally that's it; if the draft is gone, fall back to
+     * the draw's names with empty hints (hints only live inside tickets).
+     */
+    loadDraftForEdit: (): Draft | null => {
+      const draft = loadDraft();
+      if (draft) return draft;
+      const draw = loadDraw();
+      if (!draw) return null;
+      return {
+        groupName: draw.groupName,
+        participants: draw.entries.map((e) => ({ name: e.name, hints: '' })),
+      };
+    },
+
+    loadDraw,
+    saveDraw: (draw: SavedDraw): boolean => write(kv, STORAGE_KEYS.draw, draw),
+    clearDraw: (): void => remove(kv, STORAGE_KEYS.draw),
+
+    /**
+     * Marks one person's message as sent in the saved draw with this id.
+     * Re-reads storage first, so an older tab can't overwrite a newer draw.
+     */
+    markSent: (drawId: string, name: string): MarkSentResult => {
+      const draw = loadDraw();
+      if (!draw || draw.id !== drawId) return 'stale';
+      const index = draw.entries.findIndex((e) => e.name === name);
+      if (index === -1) return 'stale';
+      const entries = draw.entries.map((e, i) => (i === index ? { ...e, sent: true } : e));
+      return write(kv, STORAGE_KEYS.draw, { ...draw, entries }) ? 'saved' : 'failed';
+    },
 
     /** "New draw": forget everything. */
     clearAll: (): void => {
-      remove(store, STORAGE_KEYS.draft);
-      remove(store, STORAGE_KEYS.draw);
+      remove(kv, STORAGE_KEYS.draft);
+      remove(kv, STORAGE_KEYS.draw);
     },
   };
 }

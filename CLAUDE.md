@@ -37,6 +37,9 @@ Before committing: lint, format:check, typecheck, test and build must all pass
   - `message.ts` — reveal link + message text.
   - `storage.ts` — safe, versioned localStorage (`secret-santa:v1:*`).
   - `routes.ts` — route constants.
+  - `site-url.ts` — build-time public origin (SITE_URL / Vercel), validated.
+  - `organise.ts` — validated people -> saved draw (match + tickets + id).
+  - `share.ts` — share sheet / clipboard and the "sent" rule.
 - `src/pages/` — `Organise.tsx`, `Reveal.tsx` (stubs until the UI prompts).
 - `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals).
 - `assets-src/` — SVG sources for icons and the OG image. `public/` holds the

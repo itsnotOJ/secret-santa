@@ -23,14 +23,30 @@ Hosted on Vercel as a static site.
    - Matching uses **Sattolo's algorithm** with `crypto.getRandomValues`
      (never `Math.random`), so the result is one single loop
      (A → B → C → … → A).
-4. Sees a list of names. Each has a **"Send"** button:
+4. Sees a list of names. Each has a **"Send"** button (and a **"Copy"**
+   button for desktop):
    - uses `navigator.share` when available, otherwise copies to the clipboard
    - the organiser sends each person their own message privately
      (e.g. WhatsApp).
+   - **"Sent" rule:** a person is marked sent only when the share sheet
+     completes or the copy succeeds. Closing the share sheet (a cancel) changes
+     nothing. If sharing fails for any other reason, the message is copied
+     instead. If copying fails too, the message is shown so it can be copied
+     by hand. "Sent" means "handed to another app"; the app can't know the
+     message was actually delivered.
+   - Links always use the site's public address (set at build time), even if
+     the organiser opened a preview deploy or a LAN dev server.
 5. The **draft** and the **finished draw** are saved in `localStorage` on the
    organiser's phone only, so they can send messages later.
    - The saved draw holds each person's name and ticket, not the plain-text
-     pairings.
+     pairings, plus which people have been sent their message.
+   - The draft (names, hints, group name) is **kept** while a draw exists, so
+     "Edit & reshuffle" brings back everything as typed. If the draft has gone
+     missing, Edit falls back to the draw's names with empty hints (hints only
+     live inside the tickets).
+   - If storage isn't available (private mode, storage turned off), the page
+     says so: the draw only lasts until the tab is closed.
+   - Reopening the app with a saved draw goes straight to the send list.
    - **"Edit & reshuffle"** and **"New draw"**, each with an in-page
      confirmation. Both warn that links already sent should no longer be used
      (see "Old links" below).

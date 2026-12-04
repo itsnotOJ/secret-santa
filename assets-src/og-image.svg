@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <!-- Open Graph / Twitter preview card (1200x630). Placeholder art. -->
+  <rect width="1200" height="630" fill="#9e1b22"/>
+  <g transform="translate(110 95) scale(0.86)">
+    <path d="M200 150 C 160 110, 120 120, 110 90" fill="none" stroke="#e9b949" stroke-width="10" stroke-linecap="round"/>
+    <g transform="rotate(-18 256 270)">
+      <path d="M176 210 L 236 150 H 360 a 20 20 0 0 1 20 20 V 370 a 20 20 0 0 1 -20 20 H 196 a 20 20 0 0 1 -20 -20 Z" fill="#fffdf8"/>
+      <circle cx="226" cy="190" r="14" fill="#9e1b22" stroke="#e9b949" stroke-width="5"/>
+      <ellipse cx="270" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(-30 270 300)"/>
+      <ellipse cx="326" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(30 326 300)"/>
+      <circle cx="290" cy="320" r="11" fill="#9e1b22"/>
+      <circle cx="308" cy="322" r="11" fill="#9e1b22"/>
+      <circle cx="299" cy="306" r="11" fill="#9e1b22"/>
+    </g>
+  </g>
+  <text x="600" y="290" fill="#fffdf8" font-family="Georgia, 'Times New Roman', serif" font-size="88">Secret Santa</text>
+  <text x="604" y="370" fill="#f6d9b8" font-family="Arial, Helvetica, sans-serif" font-size="36">Draw names. Send links.</text>
+  <text x="604" y="420" fill="#f6d9b8" font-family="Arial, Helvetica, sans-serif" font-size="36">Keep it secret.</text>
+</svg>

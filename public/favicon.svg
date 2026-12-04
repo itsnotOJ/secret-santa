@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Single icon source. scripts/render-icons.mjs renders every PNG size from this.
+       The tag stays inside the central 80% so it also works as a maskable icon. -->
+  <rect id="bg" width="512" height="512" rx="112" fill="#9e1b22"/>
+  <!-- string -->
+  <path d="M200 150 C 160 110, 120 120, 110 90" fill="none" stroke="#e9b949" stroke-width="10" stroke-linecap="round"/>
+  <!-- paper gift tag, tilted -->
+  <g transform="rotate(-18 256 270)">
+    <path d="M176 210 L 236 150 H 360 a 20 20 0 0 1 20 20 V 370 a 20 20 0 0 1 -20 20 H 196 a 20 20 0 0 1 -20 -20 Z"
+          fill="#fffdf8"/>
+    <circle cx="226" cy="190" r="14" fill="#9e1b22" stroke="#e9b949" stroke-width="5"/>
+    <!-- simple holly sprig -->
+    <ellipse cx="270" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(-30 270 300)"/>
+    <ellipse cx="326" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(30 326 300)"/>
+    <circle cx="290" cy="320" r="11" fill="#9e1b22"/>
+    <circle cx="308" cy="322" r="11" fill="#9e1b22"/>
+    <circle cx="299" cy="306" r="11" fill="#9e1b22"/>
+  </g>
+</svg>

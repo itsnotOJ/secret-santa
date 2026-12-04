@@ -3,6 +3,14 @@
  */
 import { REVEAL_PATH } from './routes.ts';
 
+/**
+ * Which origin reveal links use: the build-time site URL when there is one,
+ * otherwise the page's own origin (local development).
+ */
+export function revealOrigin(siteUrl: string, locationOrigin: string): string {
+  return siteUrl || locationOrigin;
+}
+
 /** https://example.com + ticket -> https://example.com/r#<ticket> */
 export function buildRevealLink(origin: string, ticket: string): string {
   return `${origin.replace(/\/+$/, '')}${REVEAL_PATH}#${ticket}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMessage, buildRevealLink, buildShareData } from './message.ts';
+import { buildMessage, buildRevealLink, buildShareData, revealOrigin } from './message.ts';
 import { isRevealPath } from './routes.ts';
 
 describe('buildRevealLink', () => {
@@ -11,6 +11,21 @@ describe('buildRevealLink', () => {
 
   it('tolerates a trailing slash on the origin', () => {
     expect(buildRevealLink('https://santa.example/', 'abc')).toBe('https://santa.example/r#abc');
+  });
+});
+
+describe('revealOrigin', () => {
+  it('uses the site URL even when the page is a preview or a LAN address', () => {
+    expect(revealOrigin('https://santa.example', 'https://santa-git-x.vercel.app')).toBe(
+      'https://santa.example',
+    );
+    expect(revealOrigin('https://santa.example', 'http://192.168.1.5:5173')).toBe(
+      'https://santa.example',
+    );
+  });
+
+  it("falls back to the page's origin when no site URL is set", () => {
+    expect(revealOrigin('', 'http://localhost:5173')).toBe('http://localhost:5173');
   });
 });
 

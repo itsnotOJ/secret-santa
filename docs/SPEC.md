@@ -69,6 +69,9 @@ reshuffle" or "New draw", old links still open and show the **old** match. The
 UI warning must say this plainly and tell the organiser to let people know
 which message is current.
 
+Decided: tickets carry no draw date or draw id, so the reveal screen can't tell an
+old link from a current one.
+
 ## Message template
 
 ```

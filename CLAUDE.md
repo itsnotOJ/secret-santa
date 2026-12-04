@@ -55,3 +55,12 @@ Before committing: lint, format:check, typecheck, test and build must all pass
 - Accessibility: 44px tap targets, 16px minimum input font, visible focus
   (gold ring), honour `prefers-reduced-motion` and `prefers-color-scheme`.
 - Commits: small, conventional (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`).
+
+## Decisions (settled — don't reopen)
+
+- **No draw date or draw id in the ticket.** The schema stays `{ v: 1, from, to, hints, group }`.
+  The reshuffle / new-draw warning says plainly that old links still show the old match.
+- **Fonts load from Google Fonts.** Sending visitors' IPs to Google is accepted; don't self-host.
+- **Group name limit is 60 characters.**
+- **Vercel project name: `secretsanta`.** Open Graph URLs come from Vercel's production domain at
+  build time (`VERCEL_PROJECT_PRODUCTION_URL`), or `SITE_URL` if set. Don't hard-code a domain.

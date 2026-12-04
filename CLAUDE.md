@@ -8,8 +8,9 @@ Read `docs/SPEC.md` first: it is the source of truth for product rules.
   `exactOptionalPropertyTypes`), npm.
   - TypeScript is pinned to 6.0.x because typescript-eslint does not support 7 yet.
 - Plain CSS with CSS variables (`src/styles/tokens.css`). No Tailwind, no UI library.
-- Vitest (unit, `src/**/*.test.ts`, node environment), Playwright (e2e, `e2e/`,
-  Pixel 7 mobile viewport).
+- Vitest (unit, `src/**/*.test.ts`, node environment; component tests
+  `src/**/*.test.tsx` opt into jsdom with a `// @vitest-environment jsdom` first line and use
+  Testing Library + jest-dom), Playwright (e2e, `e2e/`, Pixel 7 mobile viewport).
 - ESLint (flat config) + Prettier (single quotes, semicolons, width 100).
 - No router library: `src/App.tsx` switches on `location.pathname` (`/r` = reveal).
 
@@ -40,8 +41,10 @@ Before committing: lint, format:check, typecheck, test and build must all pass
   - `site-url.ts` — build-time public origin (SITE_URL / Vercel), validated.
   - `organise.ts` — validated people -> saved draw (match + tickets + id).
   - `share.ts` — share sheet / clipboard and the "sent" rule.
-- `src/pages/` — `Organise.tsx`, `Reveal.tsx` (stubs until the UI prompts).
-- `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals).
+- `src/pages/` — `Organise.tsx` (Setup -> Send, components in `organiser/`) and `Reveal.tsx`
+  (stub until the reveal prompt).
+- `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals),
+  `organise.css` (organiser screens).
 - `assets-src/` — SVG sources for icons and the OG image. `public/` holds the
   rendered output; don't hand-edit the PNGs.
 

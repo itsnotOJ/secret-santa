@@ -1,0 +1,57 @@
+# CLAUDE.md — project conventions
+
+Read `docs/SPEC.md` first: it is the source of truth for product rules.
+
+## Stack (fixed: ask before adding any dependency)
+
+- Vite + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`), npm.
+  - TypeScript is pinned to 6.0.x because typescript-eslint does not support 7 yet.
+- Plain CSS with CSS variables (`src/styles/tokens.css`). No Tailwind, no UI library.
+- Vitest (unit, `src/**/*.test.ts`, node environment), Playwright (e2e, `e2e/`,
+  Pixel 7 mobile viewport).
+- ESLint (flat config) + Prettier (single quotes, semicolons, width 100).
+- No router library: `src/App.tsx` switches on `location.pathname` (`/r` = reveal).
+
+## Commands
+
+| Task            | Command                                                                    |
+| --------------- | -------------------------------------------------------------------------- |
+| Dev server      | `npm run dev`                                                              |
+| Unit tests      | `npm test` (watch: `npm run test:watch`)                                   |
+| E2E tests       | `npm run e2e` (first time: `npx playwright install --only-shell chromium`) |
+| Lint / format   | `npm run lint`, `npm run format`, `npm run format:check`                   |
+| Typecheck       | `npm run typecheck`                                                        |
+| Build           | `npm run build`                                                            |
+| Re-render icons | `npm run icons` (after editing `assets-src/*.svg`)                         |
+
+Before committing: lint, format:check, typecheck, test and build must all pass
+(CI runs exactly these).
+
+## Layout
+
+- `src/lib/` — pure logic, no React. Every module has a `*.test.ts` beside it.
+  - `random.ts` — the only source of randomness (`crypto.getRandomValues`).
+  - `draw.ts` — validation + Sattolo matching.
+  - `ticket.ts` — AES-GCM ticket encode/decode/extract.
+  - `message.ts` — reveal link + message text.
+  - `storage.ts` — safe, versioned localStorage (`secret-santa:v1:*`).
+  - `routes.ts` — route constants.
+- `src/pages/` — `Organise.tsx`, `Reveal.tsx` (stubs until the UI prompts).
+- `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals).
+- `assets-src/` — SVG sources for icons and the OG image. `public/` holds the
+  rendered output; don't hand-edit the PNGs.
+
+## Rules
+
+- Never use `Math.random` (ESLint blocks it). Use `src/lib/random.ts`.
+- Never use `alert`, `confirm` or `prompt` (ESLint blocks them). Use in-page UI.
+- Library functions don't throw for user-caused problems: return result objects
+  (`{ ok: true, ... } | { ok: false, error }`). Throwing is for programmer errors.
+- Tickets stay in the URL hash. Never put names, tickets or hints in a query
+  string, a path, analytics or logs.
+- The saved draw stores names + tickets, not plain-text pairings.
+- All colours, fonts, spacing and durations come from CSS variables in `tokens.css`.
+- Accessibility: 44px tap targets, 16px minimum input font, visible focus
+  (gold ring), honour `prefers-reduced-motion` and `prefers-color-scheme`.
+- Commits: small, conventional (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`).

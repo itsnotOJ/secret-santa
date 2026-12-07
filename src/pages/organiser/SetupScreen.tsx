@@ -271,7 +271,7 @@ export default function SetupScreen({
               </p>
             )}
             {groupError && (
-              <p id={ids.groupHelp} className="field__error">
+              <p id={ids.groupHelp} className="field__error" role="alert">
                 Group names can be up to {MAX_GROUP_NAME_LENGTH} characters.
               </p>
             )}
@@ -372,6 +372,7 @@ export default function SetupScreen({
                         <p
                           id={`${hintsId}-count`}
                           className={hintsTooLong ? 'field__error' : 'field__count'}
+                          aria-live={hintsTooLong ? 'polite' : 'off'}
                         >
                           {hintsLength}/{MAX_HINTS_LENGTH}
                           {hintsTooLong && ` · hints can be up to ${MAX_HINTS_LENGTH} characters`}

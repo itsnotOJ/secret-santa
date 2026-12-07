@@ -303,6 +303,11 @@ input:disabled {
   box-shadow: var(--shadow-bar);
 }
 
+/* Scrolls a focused control clear of the bar, so it is never hidden behind it. */
+html:has(.action-bar) {
+  scroll-padding-bottom: calc(3 * var(--space-12) + env(safe-area-inset-bottom));
+}
+
 /* Keeps the last tag clear of the bar when the list is long. */
 .setup,
 .toast {

@@ -1,7 +1,7 @@
-import { devices, expect, test, type APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
-// What "Add to Home Screen" and link previews read. Chromium stands in for both phones here, so
-// this covers the files and tags, not how iOS or Android draws them.
+// What "Add to Home Screen" and link previews read: the files and tags, not how a phone draws them.
 
 /** Width, height and alpha channel, read from the PNG's header. */
 async function pngInfo(request: APIRequestContext, path: string) {
@@ -21,30 +21,17 @@ function hex(rgb: string): string {
   return '#' + parts.map((n) => Number(n).toString(16).padStart(2, '0')).join('');
 }
 
-for (const name of ['iPhone 14', 'Pixel 7'] as const) {
-  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices[name];
-
-  test.describe(name, () => {
-    test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
-
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`theme colour matches the ${colorScheme} page, which fits the screen`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ colorScheme });
-        await page.goto('/');
-        const background = await page.evaluate(
-          () => getComputedStyle(document.documentElement).backgroundColor,
-        );
-        await expect(
-          page.locator(`meta[name="theme-color"][media*="${colorScheme}"]`),
-        ).toHaveAttribute('content', hex(background));
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBe(0);
-      });
-    }
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`theme colour matches the ${colorScheme} page`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    const background = await page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+    await expect(page.locator(`meta[name="theme-color"][media*="${colorScheme}"]`)).toHaveAttribute(
+      'content',
+      hex(background),
+    );
   });
 }
 

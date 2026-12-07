@@ -10,24 +10,25 @@ Read `docs/SPEC.md` first: it is the source of truth for product rules.
 - Plain CSS with CSS variables (`src/styles/tokens.css`). No Tailwind, no UI library.
 - Vitest (unit, `src/**/*.test.ts`, node environment; component tests
   `src/**/*.test.tsx` opt into jsdom with a `// @vitest-environment jsdom` first line and use
-  Testing Library + jest-dom), Playwright (e2e, `e2e/`, Pixel 7 mobile viewport).
+  Testing Library + jest-dom), Playwright + axe (e2e, `e2e/`: iPhone 13 in WebKit,
+  Pixel 7 in Chromium). Import `test` from `e2e/fixtures.ts`: it fails on any console output.
 - ESLint (flat config) + Prettier (single quotes, semicolons, width 100).
 - No router library: `src/App.tsx` switches on `location.pathname` (`/r` = reveal).
 
 ## Commands
 
-| Task            | Command                                                                    |
-| --------------- | -------------------------------------------------------------------------- |
-| Dev server      | `npm run dev`                                                              |
-| Unit tests      | `npm test` (watch: `npm run test:watch`)                                   |
-| E2E tests       | `npm run e2e` (first time: `npx playwright install --only-shell chromium`) |
-| Lint / format   | `npm run lint`, `npm run format`, `npm run format:check`                   |
-| Typecheck       | `npm run typecheck`                                                        |
-| Build           | `npm run build`                                                            |
-| Re-render icons | `npm run icons` (after editing `assets-src/*.svg`)                         |
+| Task            | Command                                                                                |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Dev server      | `npm run dev`                                                                          |
+| Unit tests      | `npm test` (watch: `npm run test:watch`)                                               |
+| E2E tests       | `npm run test:e2e` (first time: `npx playwright install --only-shell chromium webkit`) |
+| Lint / format   | `npm run lint`, `npm run format`, `npm run format:check`                               |
+| Typecheck       | `npm run typecheck`                                                                    |
+| Build           | `npm run build`                                                                        |
+| Re-render icons | `npm run icons` (after editing `assets-src/*.svg`)                                     |
 
-Before committing: lint, format:check, typecheck, test and build must all pass
-(CI runs exactly these).
+Before committing: lint, format:check, typecheck, test and build must all pass. CI runs these,
+then test:e2e.
 
 ## Layout
 

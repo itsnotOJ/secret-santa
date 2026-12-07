@@ -36,8 +36,8 @@ Requires Node 20.19+ (CI uses Node 24).
 npm install
 npm run dev          # local dev server
 npm test             # unit tests (Vitest)
-npx playwright install --only-shell chromium   # once, for e2e and icons
-npm run e2e          # end-to-end tests (Playwright, mobile viewport)
+npx playwright install --only-shell chromium webkit   # once, for e2e and icons
+npm run test:e2e     # end-to-end tests (Playwright: iPhone 13 in WebKit, Pixel 7 in Chromium)
 npm run lint && npm run typecheck && npm run build
 ```
 

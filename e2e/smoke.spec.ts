@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { encodeTicket } from '../src/lib/ticket.ts';
 
 // Smoke tests: pages load, and the participant link works end to end in a real browser.

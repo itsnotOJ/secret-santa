@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 interface Props {
   /** Move focus to the heading on arrival (not on first page load). */
@@ -9,7 +9,8 @@ interface Props {
 export default function UnsupportedScreen({ focusHeading }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
+  // Not useEffect: that can run after the screen appears, and take focus mid-tap.
+  useLayoutEffect(() => {
     if (focusHeading) heading.current?.focus();
   }, [focusHeading]);
 

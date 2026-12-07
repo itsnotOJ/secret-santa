@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useLayoutEffect, useId, useRef } from 'react';
 import { ignoreHeldEnter } from '../accidentalPress.ts';
 
 interface Props {
@@ -14,7 +14,8 @@ export default function RevealScreen({ to, hints, animate, onHide }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const hintsId = useId();
 
-  useEffect(() => {
+  // Not useEffect: that can run after the screen appears, and take focus mid-tap.
+  useLayoutEffect(() => {
     heading.current?.focus();
   }, []);
 

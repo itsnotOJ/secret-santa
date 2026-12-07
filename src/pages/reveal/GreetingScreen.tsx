@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ignoreHeldEnter } from '../accidentalPress.ts';
 
 interface Props {
@@ -14,7 +14,8 @@ export default function GreetingScreen({ from, group, focus, onReveal }: Props) 
   const heading = useRef<HTMLHeadingElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  // Not useEffect: that can run after the screen appears, and take focus mid-tap.
+  useLayoutEffect(() => {
     (focus === 'button' ? button.current : heading.current)?.focus();
   }, [focus]);
 

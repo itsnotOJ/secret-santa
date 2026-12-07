@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { buildMessage, buildRevealLink, revealOrigin } from '../../lib/message.ts';
 import {
   copyText,
@@ -65,7 +65,8 @@ export default function SendScreen({
   const warningId = useId();
   const fallbackId = useId();
 
-  useEffect(() => {
+  // Layout effects move focus as the screen appears; a plain effect can run later, mid-tap.
+  useLayoutEffect(() => {
     if (focusHeadingOnMount) heading.current?.focus();
   }, [focusHeadingOnMount]);
 

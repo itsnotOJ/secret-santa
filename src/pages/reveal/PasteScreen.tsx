@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useId, useRef, useState, type FormEvent } from 'react';
 
 /** none: nothing to open (came from "/" or a bare /r). bad-link: the link's ticket didn't open. */
 export type PasteReason = 'none' | 'bad-link';
@@ -27,7 +27,8 @@ export default function PasteScreen({ reason, focusHeading, onSubmit }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
   const ids = { field: useId(), error: useId() };
 
-  useEffect(() => {
+  // Not useEffect: that can run after the screen appears, and take focus mid-tap.
+  useLayoutEffect(() => {
     if (focusHeading) heading.current?.focus();
   }, [focusHeading]);
 

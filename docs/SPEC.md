@@ -105,13 +105,16 @@ With no group name, the first line is just `🎅 Secret Santa`.
 - No service worker.
 - `manifest.webmanifest`: name, short_name "Secret Santa", display
   "standalone", theme and background colours, icons 192, 512 and 512 maskable.
-- `apple-touch-icon` 180 px, `favicon.svg`, apple-mobile-web-app meta tags.
+- `apple-touch-icon` 180 px, `favicon.svg` and `favicon-32.png`, apple-mobile-web-app meta tags.
 - Open Graph and Twitter card tags with a 1200×630 `og-image.png`.
 - One SVG icon source (`assets-src/icon.svg`); `npm run icons` renders the PNGs.
 
 ## Design direction
 
 Minimal and warm: holly-red background `#9e1b22`, paper-white "gift tag"
-cards, pine-green buttons `#1f4d3a`, gold focus ring `#e9b949`. Young Serif
-for headings, Inter for body text. Light and dark themes. 44 px tap targets,
-16 px inputs, visible focus, respects reduced motion.
+cards `#fffdf9`, pine-green buttons `#1f4d3a`, gold focus ring `#e9b949`.
+People appear as paper gift tags with a punched hole and string. Dark theme:
+page `#2a0a0d`, tags `#1c1213` with a lighter edge, lighter pine buttons
+`#2f7559`. Young Serif for headings, Inter for body text. One centred column,
+520 px at most. The reveal is the only animation. 44 px tap targets, 16 px
+inputs, visible focus, respects reduced motion.

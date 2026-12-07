@@ -41,12 +41,17 @@ async function skipFonts(context: BrowserContext) {
  * `test` with two additions: every test fails if its page prints to the console or throws, and
  * `openFresh` opens a page the way another person's phone would, sharing nothing with the first.
  */
-export const test = base.extend<{
-  /** Load the real Google Fonts, for tests that measure text. */
+export interface TestOptions {
+  /** Load the real Google Fonts, for tests that measure text or run on the live site. */
   realFonts: boolean;
-  consoleOutput: string[];
-  openFresh: (path: string) => Promise<Page>;
-}>({
+}
+
+export const test = base.extend<
+  TestOptions & {
+    consoleOutput: string[];
+    openFresh: (path: string) => Promise<Page>;
+  }
+>({
   realFonts: [false, { option: true }],
   consoleOutput: [
     async ({ context, realFonts }, provide) => {
@@ -58,12 +63,12 @@ export const test = base.extend<{
     },
     { auto: true },
   ],
-  openFresh: async ({ browser, consoleOutput }, provide) => {
+  openFresh: async ({ browser, consoleOutput, realFonts }, provide) => {
     const opened: BrowserContext[] = [];
     await provide(async (path) => {
       const context = await browser.newContext(); // the project's device, with empty storage
       opened.push(context);
-      await skipFonts(context);
+      if (!realFonts) await skipFonts(context);
       watchConsole(context, consoleOutput);
       const page = await context.newPage();
       await page.goto(path);

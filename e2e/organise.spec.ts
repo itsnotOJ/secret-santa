@@ -22,37 +22,37 @@ const NAMES = PEOPLE.map((p) => p.name);
 /** The same people without hints, for tests that aren't about hints. */
 const NAMES_ONLY = NAMES.map((name) => ({ name }));
 
-test('a whole draw: everyone gets one person, never themselves, with the right hints', async ({
-  page,
-  context,
-  browserName,
-  openFresh,
-}) => {
-  await useClipboard(context, { real: browserName === 'chromium' });
-  await page.goto('/');
-  await page.getByLabel('Group name').fill(GROUP);
-  await addPeople(page, PEOPLE);
-  await shuffle(page);
-  await expect(page.getByText('0 of 4 sent', { exact: true })).toBeVisible();
+// Also runs on the live site: npm run test:live.
+test(
+  'a whole draw: everyone gets one person, never themselves, with the right hints',
+  { tag: '@live' },
+  async ({ page, context, browserName, openFresh }) => {
+    await useClipboard(context, { real: browserName === 'chromium' });
+    await page.goto('/');
+    await page.getByLabel('Group name').fill(GROUP);
+    await addPeople(page, PEOPLE);
+    await shuffle(page);
+    await expect(page.getByText('0 of 4 sent', { exact: true })).toBeVisible();
 
-  const messages = new Map<string, string>();
-  for (const name of NAMES) messages.set(name, await copyMessage(page, name));
-  await expect(page.getByText('4 of 4 sent', { exact: true })).toBeVisible();
-  await expect(page.getByText('All sent.')).toBeVisible();
+    const messages = new Map<string, string>();
+    for (const name of NAMES) messages.set(name, await copyMessage(page, name));
+    await expect(page.getByText('4 of 4 sent', { exact: true })).toBeVisible();
+    await expect(page.getByText('All sent.')).toBeVisible();
 
-  const matches = new Map<string, string>();
-  for (const [name, message] of messages) {
-    expect(message).toContain(`🎅 Secret Santa · ${GROUP}\nHi ${name}! `);
-    const phone = await openFresh(linkPath(message));
-    await expect(phone.getByText(GROUP)).toBeVisible();
-    const { recipient, hints } = await reveal(phone, name);
-    expect(recipient).not.toBe(name);
-    expect(hints).toBe(PEOPLE.find((p) => p.name === recipient)?.hints);
-    matches.set(name, recipient);
-  }
-  // Each person is someone's recipient exactly once.
-  expect([...matches.values()].sort()).toEqual([...NAMES].sort());
-});
+    const matches = new Map<string, string>();
+    for (const [name, message] of messages) {
+      expect(message).toContain(`🎅 Secret Santa · ${GROUP}\nHi ${name}! `);
+      const phone = await openFresh(linkPath(message));
+      await expect(phone.getByText(GROUP)).toBeVisible();
+      const { recipient, hints } = await reveal(phone, name);
+      expect(recipient).not.toBe(name);
+      expect(hints).toBe(PEOPLE.find((p) => p.name === recipient)?.hints);
+      matches.set(name, recipient);
+    }
+    // Each person is someone's recipient exactly once.
+    expect([...matches.values()].sort()).toEqual([...NAMES].sort());
+  },
+);
 
 test('Send uses the share sheet, and closing it leaves the person unsent', async ({ page }) => {
   await page.addInitScript(() => {

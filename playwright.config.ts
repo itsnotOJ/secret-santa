@@ -6,6 +6,7 @@ const preview = `npm run preview -- --port ${PORT} --strictPort`;
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'live.spec.ts', // needs the deployed site: npm run test:live
   fullyParallel: true,
   workers: 2, // more than this starves WebKit on an 8 GB laptop
   timeout: 60_000,

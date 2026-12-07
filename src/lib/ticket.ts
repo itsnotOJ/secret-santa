@@ -157,10 +157,11 @@ export async function decodeTicket(ticket: string): Promise<DecodeResult> {
 const TICKET_CHARS = '[A-Za-z0-9_-]';
 const LINK_TICKET_RE = new RegExp(`/r/?#(${TICKET_CHARS}{${MIN_TICKET_CHARS},})`, 'g');
 const HASH_TICKET_RE = new RegExp(`#(${TICKET_CHARS}{${MIN_TICKET_CHARS},})`, 'g');
-const BARE_TICKET_RE = new RegExp(
-  `(?<!${TICKET_CHARS})(${TICKET_CHARS}{${MIN_TICKET_CHARS},})(?!${TICKET_CHARS})`,
-  'g',
-);
+// Greedy, so it always takes a whole run. No lookbehind: Safari before 16.4 can't parse
+// it, and the page would be blank instead of showing the "unsupported" message.
+const BARE_TICKET_RE = new RegExp(`(${TICKET_CHARS}{${MIN_TICKET_CHARS},})`, 'g');
+/** Any reveal link, even one cut short: used to spot a paste holding several messages. */
+const ANY_LINK_RE = new RegExp(`/r/?#(${TICKET_CHARS}*)`, 'g');
 
 /**
  * Pulls ticket candidates out of anything pasted: a whole message, a link
@@ -183,16 +184,30 @@ export function extractTicket(text: string): string | null {
   return extractTicketCandidates(text)[0] ?? null;
 }
 
-/** Tries every candidate in the pasted text and returns the first that decodes. */
-export async function decodeFromPastedText(text: string): Promise<DecodeResult> {
+export type PastedDecodeResult =
+  | { ok: true; payload: TicketPayload; ticket: string }
+  /** multiple: several different tickets, and guessing could show an outdated match. */
+  | { ok: false; error: TicketError | 'multiple' };
+
+/**
+ * Finds the one ticket in the pasted text that decodes, and returns it with its
+ * payload (so the caller can put it in the URL hash). Refuses to pick between
+ * different tickets, including when one of the links is cut short.
+ */
+export async function decodeFromPastedText(text: string): Promise<PastedDecodeResult> {
   const candidates = extractTicketCandidates(text);
   if (candidates.length === 0) return { ok: false, error: 'malformed' };
   // Checked once up front so a later junk candidate can't hide the real cause.
   if (!isCryptoSupported()) return { ok: false, error: 'unsupported' };
-  let last: DecodeResult = { ok: false, error: 'malformed' };
+  const links = new Set([...text.matchAll(ANY_LINK_RE)].map((match) => match[1]));
+  if (links.size > 1) return { ok: false, error: 'multiple' };
+  let found: PastedDecodeResult | null = null;
+  let error: TicketError = 'malformed';
   for (const candidate of candidates) {
-    last = await decodeTicket(candidate);
-    if (last.ok) return last;
+    const result = await decodeTicket(candidate);
+    if (!result.ok) error = result.error;
+    else if (found) return { ok: false, error: 'multiple' };
+    else found = { ok: true, payload: result.payload, ticket: candidate };
   }
-  return last;
+  return found ?? { ok: false, error };
 }

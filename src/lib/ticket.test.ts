@@ -162,7 +162,7 @@ describe('extractTicket', () => {
       link: buildRevealLink('https://santa.example', ticket),
     });
     expect(extractTicket(message)).toBe(ticket);
-    expect(await decodeFromPastedText(message)).toEqual({ ok: true, payload: sample });
+    expect(await decodeFromPastedText(message)).toEqual({ ok: true, payload: sample, ticket });
   });
 
   it('finds the ticket in a bare link, with or without the trailing slash', async () => {
@@ -197,7 +197,7 @@ describe('extractTicket', () => {
     const noise = 'Z'.repeat(MIN_TICKET_CHARS + 10);
     const text = `ref ${noise} and https://santa.example/r#${ticket}`;
     expect(extractTicketCandidates(text)[0]).toBe(ticket);
-    expect(await decodeFromPastedText(text)).toEqual({ ok: true, payload: sample });
+    expect(await decodeFromPastedText(text)).toEqual({ ok: true, payload: sample, ticket });
   });
 
   it('falls back to later candidates when the first does not decode', async () => {
@@ -206,7 +206,21 @@ describe('extractTicket', () => {
     expect(await decodeFromPastedText(`${decoy}\n${ticket}`)).toEqual({
       ok: true,
       payload: sample,
+      ticket,
     });
+  });
+
+  it('refuses to choose between different tickets, even if one link is cut short', async () => {
+    const old = await encode(sample);
+    const newer = await encode({ ...sample, to: 'Dee' });
+    const link = (t: string) => buildRevealLink('https://santa.example', t);
+    const multiple = { ok: false, error: 'multiple' };
+    expect(await decodeFromPastedText(`${link(old)}\n${link(newer)}`)).toEqual(multiple);
+    expect(await decodeFromPastedText(`${link(old)}\n${link(newer.slice(0, 20))}`)).toEqual(
+      multiple,
+    );
+    expect(await decodeFromPastedText(`${old} ${newer}`)).toEqual(multiple);
+    expect((await decodeFromPastedText(`${link(old)}\n${link(old)}`)).ok).toBe(true);
   });
 
   it('returns nothing useful for text without a ticket', async () => {

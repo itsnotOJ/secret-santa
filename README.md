@@ -1,5 +1,7 @@
 # Secret Santa
 
+Live site: <https://secret-santa-taupe-xi.vercel.app>
+
 A minimalist, mobile-first Secret Santa web app. The organiser adds names on
 their phone, taps **Shuffle & match**, and sends each person a private link
 (over WhatsApp or similar). Each person opens their link to see who they're

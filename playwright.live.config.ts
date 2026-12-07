@@ -9,6 +9,7 @@ export default defineConfig<TestOptions>({
   testDir: './e2e',
   grep: /@live/,
   workers: 1,
+  retries: 1, // the network can drop a request; a retried test is reported as flaky
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: 'list',

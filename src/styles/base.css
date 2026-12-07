@@ -126,7 +126,7 @@ h1[tabindex='-1']:focus-visible {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important; /* not 0.01ms, which would animate every change */
     scroll-behavior: auto !important;
   }
 }

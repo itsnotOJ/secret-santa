@@ -7,7 +7,10 @@ const PEOPLE = [{ name: 'Ann', hints: 'Books' }, { name: 'Ben' }, { name: 'Chiom
 /** Fails on axe's two worst levels. */
 async function expectAccessible(page: Page, screen: string) {
   // Legacy mode skips a slow extra tab that is only needed for cross-origin iframes (none here).
-  const { violations } = await new AxeBuilder({ page }).setLegacyMode().analyze();
+  const { violations } = await new AxeBuilder({ page })
+    .options({ preload: false }) // don't refetch stylesheets: no rule used here needs them
+    .setLegacyMode()
+    .analyze();
   const serious = violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);

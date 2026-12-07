@@ -12,10 +12,29 @@ export interface Revealed {
   hints: string | null;
 }
 
-/** Collects anything the page prints or throws. The app should never print at all. */
+const GOOGLE_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+
+/**
+ * Collects anything the page prints or throws. The app should never print at all. A font that
+ * fails to load is the network's doing, not the app's, so that doesn't count.
+ */
 function watchConsole(context: BrowserContext, into: string[]) {
-  context.on('console', (message) => into.push(`${message.type()}: ${message.text()}`));
+  context.on('console', (message) => {
+    if (GOOGLE_FONTS.test(message.location().url)) return;
+    into.push(`${message.type()}: ${message.text()}`);
+  });
   context.on('weberror', (error) => into.push(`uncaught: ${error.error().message}`));
+}
+
+/** Keeps tests off the network: pages get an empty font stylesheet and use the fallback fonts. */
+async function skipFonts(context: BrowserContext) {
+  await context.route(GOOGLE_FONTS, (route) =>
+    route.fulfill({
+      contentType: 'text/css',
+      body: '',
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  );
 }
 
 /**
@@ -23,11 +42,15 @@ function watchConsole(context: BrowserContext, into: string[]) {
  * `openFresh` opens a page the way another person's phone would, sharing nothing with the first.
  */
 export const test = base.extend<{
+  /** Load the real Google Fonts, for tests that measure text. */
+  realFonts: boolean;
   consoleOutput: string[];
   openFresh: (path: string) => Promise<Page>;
 }>({
+  realFonts: [false, { option: true }],
   consoleOutput: [
-    async ({ context }, provide) => {
+    async ({ context, realFonts }, provide) => {
+      if (!realFonts) await skipFonts(context);
       const output: string[] = [];
       watchConsole(context, output);
       await provide(output);
@@ -40,6 +63,7 @@ export const test = base.extend<{
     await provide(async (path) => {
       const context = await browser.newContext(); // the project's device, with empty storage
       opened.push(context);
+      await skipFonts(context);
       watchConsole(context, consoleOutput);
       const page = await context.newPage();
       await page.goto(path);
@@ -95,6 +119,14 @@ export function shuffleButton(page: Page) {
 export async function shuffle(page: Page) {
   await shuffleButton(page).click();
   await expect(page.getByText(/^\d+ of \d+ sent$/)).toBeVisible();
+}
+
+/** Taps a footer button, checks the warning, then confirms later than a double-tap would. */
+export async function tapAndConfirm(page: Page, name: string, warning: RegExp) {
+  await page.getByRole('button', { name }).click();
+  await expect(page.getByText(warning)).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Tap again to confirm' }).click();
 }
 
 /** Copies one person's message and returns what reached the clipboard. */

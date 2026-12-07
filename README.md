@@ -7,6 +7,16 @@ buying for.
 
 No accounts, no server, no database: a static site on Vercel.
 
+## How it works
+
+1. The organiser adds names (3 to 50) and optional gift hints.
+2. **Shuffle & match** puts everyone in one random loop, so nobody draws themselves.
+3. Each match is encrypted into a **ticket**, and the ticket goes into that person's link.
+4. The organiser sends each person their message from the share sheet or by copying it.
+5. The link opens a page that decrypts the ticket in the browser and shows the match after a tap.
+
+There is no server to ask: everything a link needs is inside the link.
+
 ## How privacy works (and its limits)
 
 Each person's link looks like `https://<domain>/r#<ticket>`. The ticket is their
@@ -28,27 +38,51 @@ which message is the current one.
 The draw is saved only in the organiser's browser (`localStorage`). Clearing
 browser data deletes it.
 
-## Development
+## Local setup
 
 Requires Node 20.19+ (CI uses Node 24).
 
 ```sh
 npm install
-npm run dev          # local dev server
-npm test             # unit tests (Vitest)
-npx playwright install --only-shell chromium webkit   # once, for e2e and icons
-npm run test:e2e     # end-to-end tests (Playwright: iPhone 13 in WebKit, Pixel 7 in Chromium)
-npm run lint && npm run typecheck && npm run build
+npx playwright install --only-shell chromium webkit   # once, for e2e tests and icons
+npm run dev
 ```
 
-Icons and the link-preview image are rendered from `assets-src/*.svg` with
-`npm run icons`.
+No environment variables are needed locally. See [.env.example](.env.example) for the one used in
+production.
+
+## Scripts
+
+| Command                          | What it does                                                       |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `npm run dev`                    | Local dev server                                                   |
+| `npm run build`                  | Typecheck and build into `dist/`                                   |
+| `npm run preview`                | Serve the build with the live site's security headers              |
+| `npm test`                       | Unit and component tests (Vitest)                                  |
+| `npm run test:e2e`               | End-to-end tests: iPhone 13 in WebKit, Pixel 7 in Chromium         |
+| `npm run test:live`              | Smoke test of the deployed site (needs `LIVE_URL`, not part of CI) |
+| `npm run lint`, `npm run format` | ESLint, Prettier                                                   |
+| `npm run icons`                  | Render the icons and link-preview image from `assets-src/*.svg`    |
 
 ## Deploying
 
-Import the repo into Vercel (framework preset: Vite). `vercel.json` rewrites
-every path to `index.html`, so `/r` works on refresh. For absolute
-link-preview URLs the build uses `SITE_URL` if set, otherwise Vercel's
-production domain.
+1. Import the repo at [vercel.com/new](https://vercel.com/new): framework preset **Vite**, build
+   command `npm run build`, output directory `dist`.
+2. Set `VITE_SITE_URL` to the live address (for example `https://example.com`) for Production and
+   Preview, then redeploy. Message links and link previews use it, even in a draw run on a preview
+   deploy. Without it, the build uses Vercel's production domain.
+3. Check the result with `LIVE_URL` set to the same address:
+
+   ```sh
+   LIVE_URL=https://example.com npm run test:live                  # macOS, Linux, Git Bash
+   $env:LIVE_URL = 'https://example.com'; npm run test:live        # PowerShell
+   ```
+
+`vercel.json` holds the rewrites (so `/r` works on refresh), the security headers and the caching
+rules. The Content-Security-Policy allows this site and Google Fonts only.
 
 See [docs/SPEC.md](docs/SPEC.md) for the full product rules.
+
+## Licence
+
+[MIT](LICENSE)

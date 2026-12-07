@@ -22,6 +22,7 @@ Read `docs/SPEC.md` first: it is the source of truth for product rules.
 | Dev server      | `npm run dev`                                                                          |
 | Unit tests      | `npm test` (watch: `npm run test:watch`)                                               |
 | E2E tests       | `npm run test:e2e` (first time: `npx playwright install --only-shell chromium webkit`) |
+| Live smoke test | `npm run test:live` with `LIVE_URL` set (not part of CI)                               |
 | Lint / format   | `npm run lint`, `npm run format`, `npm run format:check`                               |
 | Typecheck       | `npm run typecheck`                                                                    |
 | Build           | `npm run build`                                                                        |
@@ -39,7 +40,7 @@ then test:e2e.
   - `message.ts` — reveal link + message text.
   - `storage.ts` — safe, versioned localStorage (`secret-santa:v1:*`).
   - `routes.ts` — route constants.
-  - `site-url.ts` — build-time public origin (SITE_URL / Vercel), validated.
+  - `site-url.ts` — build-time public origin (VITE_SITE_URL / Vercel), validated.
   - `organise.ts` — validated people -> saved draw (match + tickets + id).
   - `share.ts` — share sheet / clipboard and the "sent" rule.
 - `src/pages/` — `Organise.tsx` (Setup -> Send, components in `organiser/`) and `Reveal.tsx`
@@ -71,4 +72,4 @@ then test:e2e.
 - **Fonts load from Google Fonts.** Sending visitors' IPs to Google is accepted; don't self-host.
 - **Group name limit is 60 characters.**
 - **Vercel project name: `secretsanta`.** Open Graph URLs come from Vercel's production domain at
-  build time (`VERCEL_PROJECT_PRODUCTION_URL`), or `SITE_URL` if set. Don't hard-code a domain.
+  build time (`VERCEL_PROJECT_PRODUCTION_URL`), or `VITE_SITE_URL` if set. Don't hard-code a domain.

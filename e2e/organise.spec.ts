@@ -206,6 +206,7 @@ test.describe('validation', () => {
   });
 
   test('a 51st person cannot be added, and 50 can be drawn', async ({ page }) => {
+    test.slow(); // 50 people take about 50 seconds in WebKit on CI
     await page.goto('/');
     await addPeople(
       page,

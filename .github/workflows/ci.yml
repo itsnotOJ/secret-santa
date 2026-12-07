@@ -38,7 +38,7 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e
       - name: Upload the end-to-end report
-        if: failure()
+        if: ${{ !cancelled() }} # a test that passed on retry is worth a look too
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

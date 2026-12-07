@@ -16,7 +16,7 @@ export default defineConfig({
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure', // the failed try itself, even if a retry passes
   },
   projects: [
     // WebKit: the engine behind Safari and every iPhone browser.

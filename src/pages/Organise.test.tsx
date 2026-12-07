@@ -61,6 +61,22 @@ async function savedDrawStorage(groupName = '') {
 }
 
 describe('Setup screen', () => {
+  it('links to the paste screen for people whose message link did not open', () => {
+    renderOrganise();
+    expect(screen.getByRole('link', { name: 'Got a Secret Santa message?' })).toHaveAttribute(
+      'href',
+      '/r',
+    );
+  });
+
+  it('opens that link in a new tab when names are only in memory', () => {
+    renderOrganise({ storage: { ...createStorage(memoryStore()), persistent: false } });
+    expect(screen.getByRole('link', { name: 'Got a Secret Santa message?' })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+  });
+
   it('shows the empty state before anyone is added', () => {
     renderOrganise();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Secret Santa');

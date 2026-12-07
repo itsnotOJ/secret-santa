@@ -12,6 +12,7 @@ import {
   type ValidationError,
 } from '../../lib/draw.ts';
 import { createDraw } from '../../lib/organise.ts';
+import { REVEAL_PATH } from '../../lib/routes.ts';
 import type { AppStorage, Draft, SavedDraw } from '../../lib/storage.ts';
 import StorageNotice from './StorageNotice.tsx';
 import { useTimedReset } from './useTimedReset.ts';
@@ -236,6 +237,14 @@ export default function SetupScreen({
       <header className="masthead">
         <h1>Secret Santa</h1>
         <p className="masthead__sub">Run a gift draw for any group from your phone. No sign-ups.</p>
+        {/* Without storage, leaving this page would lose every name: use a new tab. */}
+        <a
+          className="masthead__link"
+          href={REVEAL_PATH}
+          {...(storage.persistent ? {} : { target: '_blank', rel: 'noopener' })}
+        >
+          Got a Secret Santa message?
+        </a>
       </header>
 
       {!storage.persistent && <StorageNotice />}

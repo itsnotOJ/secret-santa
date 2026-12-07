@@ -58,25 +58,6 @@ The Send screen already refuses to hand out links from a replaced draw, and Edit
 **Priority:** P3
 **Depends on:** Prompt 4 polish
 
-## Assets
-
-### Compose the link-preview image from the icon art
-
-**What:** Build `og-image.png` from the same drawing as `assets-src/icon.svg`. Right now `og-image.svg` holds a hand-copied version.
-
-**Why:** If the icon is redesigned, the link preview can silently keep showing the old art.
-
-**Context:**
-
-- Found by eng review D8 (task T6, `og-image.svg:5-14`).
-- Deferred by CEO review D23 on 2026-12-04, so Prompt 2 can stay focused on the UI.
-- The current preview works.
-- Where to start: have `scripts/render-icons.mjs` inline the icon's inner SVG into the OG layout. Then run `npm run icons` and check `public/og-image.png`.
-
-**Effort:** S (human ~1h / CC ~10min)
-**Priority:** P3
-**Depends on:** None (best done once the UI's look is final)
-
 ## Tickets
 
 ### Pad ticket JSON to fixed-size steps
@@ -97,3 +78,9 @@ The Send screen already refuses to hand out links from a replaced draw, and Edit
 **Depends on:** None
 
 ## Completed
+
+### Compose the link-preview image from the icon art
+
+`scripts/render-icons.mjs` now puts the `art` group of `assets-src/icon.svg` into the link preview, so the two can't drift apart.
+
+**Completed:** Prompt 4 (2026-12-07)

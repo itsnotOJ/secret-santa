@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Single icon source. scripts/render-icons.mjs renders every PNG size from this.
-       The tag stays inside the central 80% so it also works as a maskable icon. -->
+  <!-- Single icon source. scripts/render-icons.mjs renders every PNG from this file, and
+       drops the "art" group into the link preview. Keep shapes big: it must read at 32px. -->
   <rect id="bg" width="512" height="512" rx="0" fill="#9e1b22"/>
-  <!-- string -->
-  <path d="M200 150 C 160 110, 120 120, 110 90" fill="none" stroke="#e9b949" stroke-width="10" stroke-linecap="round"/>
-  <!-- paper gift tag, tilted -->
-  <g transform="rotate(-18 256 270)">
-    <path d="M176 210 L 236 150 H 360 a 20 20 0 0 1 20 20 V 370 a 20 20 0 0 1 -20 20 H 196 a 20 20 0 0 1 -20 -20 Z"
-          fill="#fffdf8"/>
-    <circle cx="226" cy="190" r="14" fill="#9e1b22" stroke="#e9b949" stroke-width="5"/>
-    <!-- simple holly sprig -->
-    <ellipse cx="270" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(-30 270 300)"/>
-    <ellipse cx="326" cy="300" rx="34" ry="16" fill="#1f4d3a" transform="rotate(30 326 300)"/>
-    <circle cx="290" cy="320" r="11" fill="#9e1b22"/>
-    <circle cx="308" cy="322" r="11" fill="#9e1b22"/>
-    <circle cx="299" cy="306" r="11" fill="#9e1b22"/>
+  <g id="art" transform="rotate(10 256 256)">
+    <!-- paper gift tag -->
+    <path d="M214 136 H298 L384 222 V430 A28 28 0 0 1 356 458 H156 A28 28 0 0 1 128 430 V222 Z"
+          fill="#fffdf9" stroke="#fffdf9" stroke-width="16" stroke-linejoin="round"/>
+    <!-- punched hole -->
+    <circle cx="256" cy="222" r="27" fill="#9e1b22"/>
+    <!-- string through the hole -->
+    <path d="M256 222 V128" fill="none" stroke="#e9b949" stroke-width="20" stroke-linecap="round"/>
+    <!-- bow -->
+    <path d="M256 112 C214 32 112 30 118 100 C124 164 214 152 256 112 Z
+             M256 112 C298 32 400 30 394 100 C388 164 298 152 256 112 Z"
+          fill="#e9b949" stroke="#9e1b22" stroke-width="12" stroke-linejoin="round"/>
+    <circle cx="256" cy="112" r="30" fill="#e9b949" stroke="#9e1b22" stroke-width="12"/>
   </g>
 </svg>

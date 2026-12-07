@@ -8,6 +8,7 @@ import {
   type SendOutcome,
 } from '../../lib/share.ts';
 import type { AppStorage, DrawEntry, SavedDraw } from '../../lib/storage.ts';
+import { ignoreHeldEnter, isDoubleTap } from '../accidentalPress.ts';
 import StorageNotice from './StorageNotice.tsx';
 import { useTimedReset } from './useTimedReset.ts';
 
@@ -57,6 +58,8 @@ export default function SendScreen({
   useEffect(() => {
     entriesRef.current = entries;
   }, [entries]);
+  /** When the confirmation appeared, so a double-tap can't confirm it unread. */
+  const askedAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const fallbackText = useRef<HTMLTextAreaElement>(null);
   const warningId = useId();
@@ -139,9 +142,11 @@ export default function SendScreen({
 
   function tapFooter(kind: 'edit' | 'new') {
     if (confirming !== kind) {
+      askedAt.current = Date.now();
       setConfirming(kind);
       return;
     }
+    if (isDoubleTap(askedAt.current)) return;
     setConfirming(null);
     if (kind === 'edit') onEdit();
     else onNewDraw();
@@ -252,6 +257,7 @@ export default function SendScreen({
             type="button"
             className="button button--outline"
             aria-describedby={confirming === 'edit' ? warningId : undefined}
+            onKeyDown={ignoreHeldEnter}
             onClick={() => tapFooter('edit')}
           >
             {confirming === 'edit' ? 'Tap again to confirm' : 'Edit & reshuffle'}
@@ -260,6 +266,7 @@ export default function SendScreen({
             type="button"
             className="button button--outline button--danger"
             aria-describedby={confirming === 'new' ? warningId : undefined}
+            onKeyDown={ignoreHeldEnter}
             onClick={() => tapFooter('new')}
           >
             {confirming === 'new' ? 'Tap again to confirm' : 'New draw'}

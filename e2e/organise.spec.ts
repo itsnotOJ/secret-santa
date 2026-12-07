@@ -6,6 +6,7 @@ import {
   reveal,
   shuffle,
   shuffleButton,
+  tapAndConfirm,
   test,
   useClipboard,
 } from './fixtures.ts';
@@ -126,10 +127,7 @@ test.describe('starting again', () => {
     const oldMessage = await copyMessage(page, 'Ann');
     const old = await reveal(await openFresh(linkPath(oldMessage)), 'Ann');
 
-    await page.getByRole('button', { name: 'Edit & reshuffle' }).click();
-    await expect(page.getByText(/Links you've already sent will still open/)).toBeVisible();
-    await expect(page.getByText('1 of 4 sent', { exact: true })).toBeVisible(); // nothing happens on one tap
-    await page.getByRole('button', { name: 'Tap again to confirm' }).click();
+    await tapAndConfirm(page, 'Edit & reshuffle', /Links you've already sent will still open/);
 
     // Everything is back as typed.
     await expect(page.getByLabel('Gift hints for Ann')).toHaveValue('Books, size M jumpers');
@@ -155,14 +153,22 @@ test.describe('starting again', () => {
     await expect(page.getByText('0 of 4 sent', { exact: true })).toBeVisible();
   });
 
+  test('a double-tap on New draw does not erase the draw', async ({ page }) => {
+    await page.goto('/');
+    await addPeople(page, NAMES_ONLY);
+    await shuffle(page);
+    await page.getByRole('button', { name: 'New draw' }).dblclick();
+    await expect(page.getByRole('button', { name: 'Tap again to confirm' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('0 of 4 sent', { exact: true })).toBeVisible();
+  });
+
   test('New draw asks first, then forgets everything', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('Group name').fill(GROUP);
     await addPeople(page, NAMES_ONLY);
     await shuffle(page);
-    await page.getByRole('button', { name: 'New draw' }).click();
-    await expect(page.getByText(/This clears every name from this phone/)).toBeVisible();
-    await page.getByRole('button', { name: 'Tap again to confirm' }).click();
+    await tapAndConfirm(page, 'New draw', /This clears every name from this phone/);
 
     await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);
     await page.reload();

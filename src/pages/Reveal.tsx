@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { REVEAL_PATH } from '../lib/routes.ts';
 import { decodeFromPastedText, isCryptoSupported, type TicketPayload } from '../lib/ticket.ts';
+import { isDoubleTap } from './accidentalPress.ts';
 import GreetingScreen from './reveal/GreetingScreen.tsx';
 import PasteScreen, { type PasteReason, type PasteResult } from './reveal/PasteScreen.tsx';
 import RevealScreen from './reveal/RevealScreen.tsx';
@@ -11,9 +12,6 @@ import '../styles/reveal.css';
 
 /** Generic on every screen: a name in the title would show in tab lists and history. */
 const PAGE_TITLE = 'Your Secret Santa';
-
-/** "Reveal" and "Hide it" sit in nearly the same spot: a double-tap must not press both. */
-const DOUBLE_TAP_MS = 400;
 
 /** 'none' when the screen is the first thing on the page; 'heading' when it replaced another. */
 type Focus = 'none' | 'heading';
@@ -122,10 +120,12 @@ export default function Reveal({ cryptoSupported, decode = decodeFromPastedText 
     return 'opened';
   }
 
-  /** Swaps between greeting and match, ignoring the second half of a double-tap. */
+  /**
+   * Swaps between greeting and match. "Reveal" and "Hide it" sit in nearly the same spot, so a
+   * double-tap must not press both.
+   */
   function swap(next: View) {
-    const elapsed = Date.now() - swappedAt.current;
-    if (elapsed >= 0 && elapsed < DOUBLE_TAP_MS) return;
+    if (isDoubleTap(swappedAt.current)) return;
     swappedAt.current = Date.now();
     if (next.screen === 'revealed') revealedOnce.current = true;
     setView(next);

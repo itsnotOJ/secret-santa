@@ -47,6 +47,12 @@ async function addNames(user: ReturnType<typeof userEvent.setup>, ...names: stri
   }
 }
 
+/** The second, deliberate tap: later than a double-tap would land. */
+async function confirmTap(user: ReturnType<typeof userEvent.setup>) {
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }));
+}
+
 const shuffleButton = () => screen.getByRole('button', { name: /shuffle & match/i });
 const peopleList = () => screen.getByRole('list', { name: 'People taking part' });
 
@@ -266,7 +272,7 @@ describe('Edit & reshuffle / New draw', () => {
     expect(screen.getByText(/will still open and show the old match/i)).toBeInTheDocument();
     expect(storage.loadDraw()).not.toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }));
+    await confirmTap(user);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Secret Santa');
     expect(within(peopleList()).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByLabelText('Add a name')).toHaveFocus();
@@ -321,7 +327,7 @@ describe('Edit & reshuffle / New draw', () => {
 
     await user.click(screen.getByRole('button', { name: 'New draw' }));
     expect(screen.getByText(/clears every name/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }));
+    await confirmTap(user);
 
     expect(screen.getByText(/add everyone taking part/i)).toBeInTheDocument();
     expect(storage.loadDraw()).toBeNull();
@@ -371,7 +377,7 @@ describe('review regressions', () => {
     storage.saveDraw(newer.draw);
 
     await user.click(screen.getByRole('button', { name: 'New draw' }));
-    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }));
+    await confirmTap(user);
 
     expect(storage.loadDraw()?.id).toBe(newer.draw.id);
     expect(screen.getByRole('button', { name: 'Send to Dee' })).toBeInTheDocument();
@@ -474,5 +480,28 @@ describe('review regressions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Ben' }));
     act(() => vi.advanceTimersByTime(5100));
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+});
+
+describe('QA regressions (2026-12-07)', () => {
+  it.each(['Edit & reshuffle', 'New draw'])(
+    'a double-tap on %s does not confirm it',
+    async (name) => {
+      const { user, storage } = renderOrganise({ storage: await savedDrawStorage() });
+      await user.dblClick(screen.getByRole('button', { name }));
+      expect(screen.getByRole('button', { name: 'Tap again to confirm' })).toBeInTheDocument();
+      expect(storage.loadDraw()).not.toBeNull();
+      expect(storage.loadDraft()?.participants).toHaveLength(3);
+    },
+  );
+
+  it('a held Enter key does not press either footer button again', async () => {
+    renderOrganise({ storage: await savedDrawStorage() });
+    for (const name of ['Edit & reshuffle', 'New draw']) {
+      const button = screen.getByRole('button', { name });
+      // fireEvent returns false when the default action (the click) was prevented.
+      expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false);
+      expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
+    }
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ignoreHeldEnter } from './ignoreHeldEnter.ts';
+import { ignoreHeldEnter } from '../accidentalPress.ts';
 
 interface Props {
   from: string;

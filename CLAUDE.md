@@ -42,9 +42,10 @@ Before committing: lint, format:check, typecheck, test and build must all pass
   - `organise.ts` — validated people -> saved draw (match + tickets + id).
   - `share.ts` — share sheet / clipboard and the "sent" rule.
 - `src/pages/` — `Organise.tsx` (Setup -> Send, components in `organiser/`) and `Reveal.tsx`
-  (stub until the reveal prompt).
+  (greeting -> reveal, plus paste and unsupported-browser screens, components in `reveal/`).
 - `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals),
-  `organise.css` (organiser screens).
+  `organise.css` (organiser screens, plus the buttons, fields and masthead the reveal page
+  shares), `reveal.css` (participant screens).
 - `assets-src/` — SVG sources for icons and the OG image. `public/` holds the
   rendered output; don't hand-edit the PNGs.
 

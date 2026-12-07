@@ -19,6 +19,8 @@ Hosted on Vercel as a static site.
    - each person can have optional **gift hints** (≤ 200 characters)
    - lengths are counted in Unicode code points (an emoji counts as 1)
 3. Taps **"Shuffle & match"**. Everyone is assigned one person to buy for.
+   - A name typed but not added stops the shuffle and says so, so nobody is
+     left out by accident.
    - Nobody gets themselves.
    - Matching uses **Sattolo's algorithm** with `crypto.getRandomValues`
      (never `Math.random`), so the result is one single loop
@@ -48,7 +50,7 @@ Hosted on Vercel as a static site.
      says so: the draw only lasts until the tab is closed.
    - Reopening the app with a saved draw goes straight to the send list.
    - **"Edit & reshuffle"** and **"New draw"**, each with an in-page
-     confirmation. Both warn that links already sent should no longer be used
+     confirmation that a double-tap can't skip. Both warn that links already sent should no longer be used
      (see "Old links" below).
    - No `alert` / `confirm` / `prompt` dialogs anywhere.
 

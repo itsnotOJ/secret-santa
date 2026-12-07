@@ -58,6 +58,24 @@ The Send screen already refuses to hand out links from a replaced draw, and Edit
 **Priority:** P3
 **Depends on:** Prompt 4 polish
 
+## Participant screens
+
+### Small gaps found by QA
+
+**What:** Decide whether each of these is worth a change:
+
+- Tapping "Open my ticket" with an empty box does nothing and says nothing.
+- A link that an email app has split over two lines, or that is percent-encoded, isn't recognised when pasted. The error asks for the whole message again, which won't help.
+- On Send, if copying fails twice for the same person, focus doesn't go back to the text to copy. The text is still on screen.
+
+**Why:** None of them loses data or gives a wrong match, but each can leave someone stuck for a moment.
+
+**Context:** Found by /qa on the production build (2026-12-07). The first needs new wording, and the second changes ticket extraction in `src/lib/ticket.ts`, so they were left for a product decision.
+
+**Effort:** S (human ~2h / CC ~20min)
+**Priority:** P3
+**Depends on:** None
+
 ## Tickets
 
 ### Pad ticket JSON to fixed-size steps

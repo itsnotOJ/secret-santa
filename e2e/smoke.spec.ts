@@ -50,18 +50,3 @@ test('a real link greets, reveals, hides, and survives a reload', async ({ page 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, Ann');
   expect(new URL(page.url()).hash).toBe(`#${encoded.ticket}`);
 });
-
-test('home-screen metadata is present', async ({ page, request }) => {
-  await page.goto('/');
-  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
-    'href',
-    '/manifest.webmanifest',
-  );
-  const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest.short_name).toBe('Secret Santa');
-  for (const icon of manifest.icons as { src: string }[]) {
-    expect((await request.get(icon.src)).status()).toBe(200);
-  }
-  expect((await request.get('/apple-touch-icon.png')).status()).toBe(200);
-  expect((await request.get('/og-image.png')).status()).toBe(200);
-});

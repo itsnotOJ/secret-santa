@@ -20,7 +20,7 @@ export default function RevealScreen({ to, hints, animate, onHide }: Props) {
 
   return (
     <main className={animate ? 'page reveal reveal--animate' : 'page reveal'}>
-      <section className="tag-card reveal__card">
+      <section className="gift-tag reveal__card">
         <h1 ref={heading} tabIndex={-1} className="reveal__heading">
           <span className="reveal__lead">You&apos;re the Secret Santa for</span>{' '}
           <span translate="no" className="reveal__name">

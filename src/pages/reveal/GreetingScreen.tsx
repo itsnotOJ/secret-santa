@@ -21,7 +21,7 @@ export default function GreetingScreen({ from, group, focus, onReveal }: Props) 
   return (
     <main className="page">
       <header className="masthead">
-        <h1 ref={heading} tabIndex={-1} className="arrival-heading">
+        <h1 ref={heading} tabIndex={-1}>
           Hi, <span translate="no">{from}</span>
         </h1>
         {group && (
@@ -31,7 +31,7 @@ export default function GreetingScreen({ from, group, focus, onReveal }: Props) 
         )}
       </header>
 
-      <section className="tag-card greeting" aria-label="Your match">
+      <section className="gift-tag greeting" aria-label="Your match">
         <p className="greeting__warning">Make sure nobody&apos;s looking over your shoulder.</p>
         <button
           ref={button}

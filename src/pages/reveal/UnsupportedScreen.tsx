@@ -16,7 +16,7 @@ export default function UnsupportedScreen({ focusHeading }: Props) {
   return (
     <main className="page">
       <header className="masthead">
-        <h1 ref={heading} tabIndex={-1} className="arrival-heading">
+        <h1 ref={heading} tabIndex={-1}>
           Secret Santa
         </h1>
       </header>

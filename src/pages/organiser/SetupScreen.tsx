@@ -249,69 +249,73 @@ export default function SetupScreen({
 
       {!storage.persistent && <StorageNotice />}
 
-      <section className="tag-card setup" aria-label="Who's taking part">
-        <div className="field">
-          <label htmlFor={ids.group}>
-            Group name <span className="field__optional">(optional)</span>
-          </label>
-          <input
-            id={ids.group}
-            type="text"
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-            placeholder="e.g. Office party"
-            autoComplete="off"
-            aria-invalid={groupError ? true : undefined}
-            aria-describedby={groupDescribedBy || undefined}
-          />
-          {groupLength >= GROUP_COUNTER_FROM && (
-            <p id={`${ids.groupHelp}-count`} className="field__count">
-              {groupLength}/{MAX_GROUP_NAME_LENGTH}
+      <section className="setup" aria-label="Who's taking part">
+        <div className="tag-card">
+          <div className="field">
+            <label htmlFor={ids.group}>
+              Group name <span className="field__optional">(optional)</span>
+            </label>
+            <input
+              id={ids.group}
+              type="text"
+              value={groupName}
+              onChange={(e) => setGroupName(e.target.value)}
+              placeholder="e.g. Office party"
+              autoComplete="off"
+              aria-invalid={groupError ? true : undefined}
+              aria-describedby={groupDescribedBy || undefined}
+            />
+            {groupLength >= GROUP_COUNTER_FROM && (
+              <p id={`${ids.groupHelp}-count`} className="field__count">
+                {groupLength}/{MAX_GROUP_NAME_LENGTH}
+              </p>
+            )}
+            {groupError && (
+              <p id={ids.groupHelp} className="field__error">
+                Group names can be up to {MAX_GROUP_NAME_LENGTH} characters.
+              </p>
+            )}
+          </div>
+
+          <form className="field" onSubmit={add} noValidate>
+            <label htmlFor={ids.add}>Add a name</label>
+            <div className="add-row">
+              <input
+                ref={addInput}
+                id={ids.add}
+                type="text"
+                value={newName}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                  setAddError(null);
+                }}
+                disabled={full}
+                autoComplete="off"
+                enterKeyHint="done"
+                aria-invalid={addError ? true : undefined}
+                aria-describedby={ids.addHelp}
+              />
+              <button type="submit" className="button" disabled={full}>
+                Add
+              </button>
+            </div>
+            <p
+              id={ids.addHelp}
+              className={addError ? 'field__error' : 'field__hint'}
+              aria-live="polite"
+            >
+              {addError ?? (full ? `${MAX_PARTICIPANTS} people is the maximum.` : '')}
             </p>
-          )}
-          {groupError && (
-            <p id={ids.groupHelp} className="field__error">
-              Group names can be up to {MAX_GROUP_NAME_LENGTH} characters.
+          </form>
+
+          {people.length === 0 && (
+            <p className="empty">
+              Add everyone taking part, including yourself. Names stay on this phone.
             </p>
           )}
         </div>
 
-        <form className="field" onSubmit={add} noValidate>
-          <label htmlFor={ids.add}>Add a name</label>
-          <div className="add-row">
-            <input
-              ref={addInput}
-              id={ids.add}
-              type="text"
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value);
-                setAddError(null);
-              }}
-              disabled={full}
-              autoComplete="off"
-              enterKeyHint="done"
-              aria-invalid={addError ? true : undefined}
-              aria-describedby={ids.addHelp}
-            />
-            <button type="submit" className="button" disabled={full}>
-              Add
-            </button>
-          </div>
-          <p
-            id={ids.addHelp}
-            className={addError ? 'field__error' : 'field__hint'}
-            aria-live="polite"
-          >
-            {addError ?? (full ? `${MAX_PARTICIPANTS} people is the maximum.` : '')}
-          </p>
-        </form>
-
-        {people.length === 0 ? (
-          <p className="empty">
-            Add everyone taking part, including yourself. Names stay on this phone.
-          </p>
-        ) : (
+        {people.length > 0 && (
           <ul className="people" aria-label="People taking part">
             {people.map((person, index) => {
               const errors = errorsByIndex.get(index) ?? [];

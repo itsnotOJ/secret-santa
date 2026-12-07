@@ -13,6 +13,9 @@
 }
 
 .page--with-bar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   padding-bottom: 0;
 }
 
@@ -27,12 +30,8 @@
   overflow-wrap: anywhere;
 }
 
-.masthead h1:focus {
-  outline: none;
-}
-
-.masthead h1:focus-visible {
-  outline: var(--focus-ring);
+.masthead .notice {
+  margin-top: var(--space-4);
 }
 
 .masthead__sub {
@@ -52,13 +51,13 @@
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-left: var(--space-1) solid var(--color-focus);
+  border: var(--border-width) solid var(--gold);
+  color: var(--color-text-on-bg);
 }
 
 .notice--inline {
   margin-bottom: var(--space-3);
+  color: var(--color-text);
 }
 
 /* Fields */
@@ -70,7 +69,7 @@
 .field label {
   display: block;
   font-weight: 600;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2); /* leaves room for the focus ring */
 }
 
 .field__optional {
@@ -83,7 +82,7 @@ textarea {
   width: 100%;
   min-height: var(--tap-target);
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-field-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -219,7 +218,15 @@ input:disabled {
   }
 }
 
-/* People list (gift tags) */
+/* People list (gift tags, see .gift-tag in base.css) */
+
+.setup > .people {
+  margin-top: var(--space-6);
+}
+
+.setup .field:last-child {
+  margin-bottom: 0;
+}
 
 .empty {
   margin: 0;
@@ -232,25 +239,6 @@ input:disabled {
   padding: 0;
   display: grid;
   gap: var(--space-3);
-}
-
-.gift-tag {
-  position: relative;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-8);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-/* Punched hole of a gift tag. */
-.gift-tag::before {
-  content: '';
-  position: absolute;
-  left: var(--space-3);
-  top: calc(var(--tap-target) / 2 + var(--space-2) - var(--tag-hole) / 2);
-  width: var(--tag-hole);
-  height: var(--tag-hole);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 50%;
 }
 
 .gift-tag__head {
@@ -266,7 +254,7 @@ input:disabled {
   overflow-wrap: anywhere;
 }
 
-.gift-tag .text-button {
+.people .text-button {
   padding-left: 0;
 }
 
@@ -288,7 +276,6 @@ input:disabled {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-top: var(--space-4);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-text);
@@ -309,10 +296,29 @@ input:disabled {
 .action-bar {
   position: sticky;
   bottom: 0;
-  margin: var(--space-6) calc(-1 * var(--space-4)) 0;
+  margin: auto calc(-1 * var(--space-4)) 0;
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  border-top: 1px solid var(--color-tag-edge);
+  box-shadow: var(--shadow-bar);
+}
+
+/* Keeps the last tag clear of the bar when the list is long. */
+.setup,
+.toast {
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 40rem) {
+  .action-bar {
+    margin-inline: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    /* The page-coloured sides hide the strings of tags scrolling behind the bar. */
+    box-shadow:
+      calc(-1 * var(--space-4)) 0 var(--color-bg),
+      var(--space-4) 0 var(--color-bg),
+      var(--shadow-bar);
+  }
 }
 
 .action-bar__count {
@@ -324,29 +330,32 @@ input:disabled {
 /* Send screen */
 
 .send__progress {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-on-bg);
   font-weight: 600;
 }
 
 .send__done {
   margin: 0 0 var(--space-3);
-  color: var(--color-success);
-  font-weight: 600;
+  color: var(--color-text-on-bg);
 }
 
 .send-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: var(--space-3);
 }
 
 .send-row {
+  --hole-y: calc(var(--space-3) + var(--space-3)); /* middle of the first line of the name */
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: var(--border-width) solid var(--color-border);
+  padding-block: var(--space-3);
 }
 
 .send-row__main {
@@ -390,8 +399,6 @@ input:disabled {
 
 .send-footer {
   margin-top: var(--space-8);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--color-text-on-bg);
 }
 
 .send-footer__buttons {

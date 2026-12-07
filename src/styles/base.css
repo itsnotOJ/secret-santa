@@ -5,6 +5,7 @@
 }
 
 html {
+  background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -25,6 +26,17 @@ h3 {
   font-family: var(--font-heading);
   font-weight: 400;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 input,
@@ -38,19 +50,74 @@ button {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: var(--focus-edge);
+}
+
+/* Headings focused by script, so screen readers announce a new screen. Not controls: no ring. */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .page {
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: calc(var(--space-6) + env(safe-area-inset-top))
+    calc(var(--space-4) + env(safe-area-inset-right))
+    calc(var(--space-6) + env(safe-area-inset-bottom))
+    calc(var(--space-4) + env(safe-area-inset-left));
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding-top: calc(var(--space-12) + env(safe-area-inset-top));
+  }
 }
 
 .tag-card {
   background: var(--color-surface);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-tag-edge);
+  border-radius: var(--radius-tag);
   box-shadow: var(--shadow-card);
   padding: var(--space-6);
+}
+
+/* A paper gift tag: one person. Brass eyelet on the left, a loop of string through it. */
+.gift-tag {
+  --hole-y: calc(var(--space-2) + var(--tap-target) / 2);
+  --hole-x: calc(var(--space-3) + var(--tag-hole) / 2);
+
+  position: relative;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-12);
+  background: var(--color-surface);
+  border: 1px solid var(--color-tag-edge);
+  border-radius: var(--radius-tag);
+  box-shadow: var(--shadow-card);
+}
+
+.gift-tag::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--hole-x) - var(--tag-hole) / 2);
+  top: calc(var(--hole-y) - var(--tag-hole) / 2);
+  width: var(--tag-hole);
+  height: var(--tag-hole);
+  border-radius: 50%;
+  border: var(--border-width) solid var(--gold);
+  background: var(--color-bg);
+}
+
+.gift-tag::after {
+  content: '';
+  position: absolute;
+  right: calc(100% - var(--hole-x) - var(--border-width));
+  top: calc(var(--hole-y) - var(--tag-string-width) / 2);
+  width: var(--tag-string);
+  height: var(--tag-string-width);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  transform-origin: right center;
 }
 
 @media (prefers-reduced-motion: reduce) {

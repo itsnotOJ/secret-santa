@@ -173,7 +173,7 @@ export default function SendScreen({
         </p>
       )}
 
-      <section className="tag-card send" aria-labelledby={`${warningId}-progress`}>
+      <section className="send" aria-labelledby={`${warningId}-progress`}>
         <p id={`${warningId}-progress`} className="send__progress">
           {sentCount} of {entries.length} sent
         </p>
@@ -186,7 +186,7 @@ export default function SendScreen({
           {entries.map((entry) => {
             const busy = pending === entry.name;
             return (
-              <li key={entry.name} className="send-row">
+              <li key={entry.name} className="gift-tag send-row">
                 <div className="send-row__main">
                   <span className="send-row__name">{entry.name}</span>
                   <span className={entry.sent ? 'send-row__status is-sent' : 'send-row__status'}>

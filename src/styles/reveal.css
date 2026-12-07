@@ -1,13 +1,14 @@
 /* Participant screens (greeting, reveal, paste). Values come from tokens.css. */
 
-/* Focused by script so screen readers announce it; not a control, so no ring. */
-.masthead h1.arrival-heading:focus-visible {
-  outline: none;
-}
-
 .reveal-group {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.gift-tag.greeting {
+  --hole-y: calc(var(--space-6) + var(--space-3));
+
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
 }
 
 .greeting__warning {
@@ -20,20 +21,15 @@
 
 /* Reveal */
 
-.reveal__card {
+.gift-tag.reveal__card {
+  --hole-y: calc(var(--space-3) + var(--tag-hole) / 2); /* corner, so a long name keeps the width */
+
+  padding: var(--space-8) var(--space-6);
   text-align: center;
 }
 
 .reveal__heading {
   margin: 0;
-}
-
-.reveal__heading:focus {
-  outline: none;
-}
-
-.reveal__heading:focus-visible {
-  outline: var(--focus-ring);
 }
 
 .reveal__lead {
@@ -47,6 +43,7 @@
 .reveal__name {
   display: block;
   font-size: var(--text-reveal);
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 

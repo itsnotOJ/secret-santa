@@ -51,7 +51,7 @@ export default function PasteScreen({ reason, focusHeading, onSubmit }: Props) {
   return (
     <main className="page">
       <header className="masthead">
-        <h1 ref={heading} tabIndex={-1} className="arrival-heading">
+        <h1 ref={heading} tabIndex={-1}>
           Open your Secret Santa
         </h1>
         {reason === 'bad-link' && <p className="notice">Your link didn&apos;t open properly.</p>}

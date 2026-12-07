@@ -1,0 +1,125 @@
+/* Participant screens (greeting, reveal, paste). Values come from tokens.css. */
+
+/* Focused by script so screen readers announce it; not a control, so no ring. */
+.masthead h1.arrival-heading:focus-visible {
+  outline: none;
+}
+
+.reveal-group {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.greeting__warning {
+  margin: 0 0 var(--space-4);
+}
+
+.unsupported__text {
+  margin: 0;
+}
+
+/* Reveal */
+
+.reveal__card {
+  text-align: center;
+}
+
+.reveal__heading {
+  margin: 0;
+}
+
+.reveal__heading:focus {
+  outline: none;
+}
+
+.reveal__heading:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.reveal__lead {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.reveal__name {
+  display: block;
+  font-size: var(--text-reveal);
+  overflow-wrap: anywhere;
+}
+
+.reveal__hints {
+  margin-top: var(--space-4);
+}
+
+.reveal__hints-label {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.reveal__hints-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reveal__hide {
+  margin-top: var(--space-6);
+  background: var(--color-surface);
+}
+
+.reveal__hide:hover {
+  background: var(--color-border);
+}
+
+.reveal-footer {
+  margin-top: var(--space-8);
+  text-align: center;
+  color: var(--color-text-on-bg);
+}
+
+.reveal-footer__note {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.reveal-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-text-on-bg);
+  font-weight: 600;
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal--animate .reveal__card,
+.reveal--animate .reveal__hints {
+  animation: reveal-rise var(--duration-reveal) ease-out both;
+}
+
+.reveal--animate .reveal__hints {
+  animation-delay: var(--delay-reveal-stagger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal--animate .reveal__card,
+  .reveal--animate .reveal__hints {
+    animation: none;
+  }
+}

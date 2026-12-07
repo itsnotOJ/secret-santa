@@ -36,6 +36,7 @@
   --text-sm: 0.875rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --text-reveal: 2.5rem;
   --line-height: 1.5;
 
   /* Layout */
@@ -56,6 +57,9 @@
 
   /* Motion */
   --duration: 180ms;
+  --duration-reveal: 600ms;
+  --delay-reveal-stagger: 150ms;
+  --reveal-rise: 0.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -77,5 +81,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration: 0ms;
+    --duration-reveal: 0ms;
+    --delay-reveal-stagger: 0ms;
   }
 }

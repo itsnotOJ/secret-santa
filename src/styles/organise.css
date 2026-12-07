@@ -238,6 +238,7 @@ input:disabled {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* tags shrink to the screen, even with large text */
   gap: var(--space-3);
 }
 
@@ -350,6 +351,7 @@ html:has(.action-bar) {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* tags shrink to the screen, even with large text */
   gap: var(--space-3);
 }
 
@@ -387,6 +389,7 @@ html:has(.action-bar) {
 
 .send-row__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
 }

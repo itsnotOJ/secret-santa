@@ -11,7 +11,7 @@ const NAMES = [
   'W'.repeat(40), // the longest name allowed, with nowhere to break
 ];
 
-test.use({ viewport: { width: WIDTH, height: 740 } });
+test.use({ viewport: { width: WIDTH, height: 740 }, realFonts: true });
 
 /** Nothing may reach past the sides of the screen, or be cut off inside its own box. */
 async function expectFits(page: Page) {
@@ -56,3 +56,25 @@ for (const name of NAMES) {
     await expectFits(page);
   });
 }
+
+test('every screen fits with text at twice the size', async ({ page }) => {
+  const enlarge = () => page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await page.goto('/');
+  await enlarge();
+  await addPeople(
+    page,
+    NAMES.slice(0, 3).map((name) => ({ name, hints: 'Books' })),
+  );
+  await expectFits(page);
+  await shuffle(page);
+  await expectFits(page);
+
+  await page.goto(`/r#${await makeTicket({ from: 'Ann', to: 'Oluwaseun Adebayo-Okonkwo' })}`);
+  await enlarge();
+  await expectFits(page);
+  await reveal(page, 'Ann');
+  await expectFits(page);
+  await page.goto('/r');
+  await enlarge();
+  await expectFits(page);
+});

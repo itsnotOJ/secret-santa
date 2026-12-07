@@ -504,4 +504,27 @@ describe('QA regressions (2026-12-07)', () => {
       expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
     }
   });
+
+  it('will not shuffle while a typed name has not been added', async () => {
+    const { user, storage } = renderOrganise();
+    await addNames(user, 'Ann', 'Ben', 'Cy');
+    const input = screen.getByLabelText('Add a name');
+    await user.type(input, 'Dee');
+    await user.click(shuffleButton());
+    expect(screen.getByText(/This name isn't on the list yet/)).toBeInTheDocument();
+    expect(input).toHaveFocus();
+    expect(storage.loadDraw()).toBeNull();
+
+    await user.keyboard('{Enter}');
+    await user.click(shuffleButton());
+    expect(await screen.findByText('0 of 4 sent')).toBeInTheDocument();
+  });
+
+  it('shuffles when the add box holds only spaces', async () => {
+    const { user } = renderOrganise();
+    await addNames(user, 'Ann', 'Ben', 'Cy');
+    await user.type(screen.getByLabelText('Add a name'), '   ');
+    await user.click(shuffleButton());
+    expect(await screen.findByText('0 of 3 sent')).toBeInTheDocument();
+  });
 });

@@ -208,6 +208,12 @@ export default function SetupScreen({
   async function shuffle() {
     // A ref, not just state: two taps in one frame both see busy === false.
     if (!ready || !validation.ok || shuffling.current) return;
+    // Typed but never added: shuffling now would quietly leave that person out.
+    if (cleanName(newName) !== '') {
+      setAddError(addError ?? "This name isn't on the list yet. Tap Add, or clear the box.");
+      addInput.current?.focus();
+      return;
+    }
     shuffling.current = true;
     setBusy(true);
     let result: Awaited<ReturnType<typeof createDraw>>;

@@ -14,13 +14,16 @@ export interface Revealed {
 
 const GOOGLE_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
+/** WebKit on Linux reports each <link rel="preconnect"> that works. */
+const PRECONNECTED = /^Successfully preconnected to https:\/\/fonts\.(googleapis|gstatic)\.com\/$/;
+
 /**
  * Collects anything the page prints or throws. The app should never print at all. A font that
  * fails to load is the network's doing, not the app's, so that doesn't count.
  */
 function watchConsole(context: BrowserContext, into: string[]) {
   context.on('console', (message) => {
-    if (GOOGLE_FONTS.test(message.location().url)) return;
+    if (GOOGLE_FONTS.test(message.location().url) || PRECONNECTED.test(message.text())) return;
     into.push(`${message.type()}: ${message.text()}`);
   });
   context.on('weberror', (error) => into.push(`uncaught: ${error.error().message}`));

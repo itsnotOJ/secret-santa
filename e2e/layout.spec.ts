@@ -58,7 +58,10 @@ for (const name of NAMES) {
 }
 
 test('every screen fits with text at twice the size', async ({ page }) => {
-  const enlarge = () => page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  const enlarge = () =>
+    page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
   await page.goto('/');
   await enlarge();
   await addPeople(

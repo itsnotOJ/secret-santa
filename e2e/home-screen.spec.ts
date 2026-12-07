@@ -61,6 +61,15 @@ test('manifest has the page colours and icons of the stated size', async ({ page
   }
 });
 
+test('only the home page names an address, so chat apps keep the ticket in a link', async ({
+  request,
+}) => {
+  const tags = /rel="canonical"|property="og:url"/g;
+  expect((await (await request.get('/')).text()).match(tags)).toHaveLength(2);
+  // vercel.json serves this file at /r; the local preview has no rewrites.
+  expect(await (await request.get('/r.html')).text()).not.toMatch(tags);
+});
+
 test('iOS icon is opaque, and the favicon and link preview are the right size', async ({
   page,
   request,

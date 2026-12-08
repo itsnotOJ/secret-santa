@@ -44,6 +44,7 @@ test('manifest has the page colours and icons of the stated size', async ({ page
     await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor),
   );
   expect(manifest).toMatchObject({
+    name: 'Secret Santa',
     short_name: 'Secret Santa',
     display: 'standalone',
     start_url: '/',
@@ -68,6 +69,20 @@ test('only the home page names an address, so chat apps keep the ticket in a lin
   expect((await (await request.get('/')).text()).match(tags)).toHaveLength(2);
   // vercel.json serves this file at /r; the local preview has no rewrites.
   expect(await (await request.get('/r.html')).text()).not.toMatch(tags);
+});
+
+test('link previews and the home-screen app have their tags', async ({ page }) => {
+  await page.goto('/');
+  for (const [selector, content] of [
+    ['meta[property="og:title"]', 'Secret Santa'],
+    ['meta[property="og:description"]', /Tap to see who you're buying for/],
+    ['meta[property="og:image"]', /\/og-image\.png$/],
+    ['meta[name="twitter:card"]', 'summary_large_image'],
+    ['meta[name="twitter:image"]', /\/og-image\.png$/],
+    ['meta[name="apple-mobile-web-app-capable"]', 'yes'],
+  ] as const) {
+    await expect(page.locator(selector), selector).toHaveAttribute('content', content);
+  }
 });
 
 test('iOS icon is opaque, and the favicon and link preview are the right size', async ({

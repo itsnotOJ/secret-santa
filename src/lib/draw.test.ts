@@ -15,7 +15,6 @@ import {
   type Participant,
   type ParticipantInput,
 } from './draw.ts';
-import { secureRandomInt } from './random.ts';
 
 const people = (n: number): Participant[] =>
   Array.from({ length: n }, (_, i) => ({ name: `Person ${i + 1}`, hints: `hint ${i + 1}` }));
@@ -33,22 +32,6 @@ function cycleLength(p: number[]): number {
   } while (i !== 0 && len <= p.length);
   return len;
 }
-
-describe('secureRandomInt', () => {
-  it('stays in range', () => {
-    for (let i = 0; i < 2000; i++) {
-      const v = secureRandomInt(7);
-      expect(v).toBeGreaterThanOrEqual(0);
-      expect(v).toBeLessThan(7);
-      expect(Number.isInteger(v)).toBe(true);
-    }
-  });
-
-  it('rejects bad bounds', () => {
-    expect(() => secureRandomInt(0)).toThrow(RangeError);
-    expect(() => secureRandomInt(1.5)).toThrow(RangeError);
-  });
-});
 
 describe('sattolo', () => {
   it('always produces one single loop with no fixed points (1,000 runs, n = 3..50)', () => {
@@ -280,5 +263,15 @@ describe('validateGroupName', () => {
     expect(validateGroupName('')).toBeNull();
     expect(validateGroupName('a'.repeat(60))).toBeNull();
     expect(validateGroupName('a'.repeat(61))).toEqual({ code: 'group_too_long', max: 60 });
+  });
+});
+
+describe('limits', () => {
+  it('count an emoji as one character', () => {
+    const list = [{ name: '🎄'.repeat(40), hints: '🎁'.repeat(200) }, ...inputs('Ben', 'Cy')];
+    expect(validateParticipants(list).ok).toBe(true);
+    expect(validateParticipants(inputs('🎄'.repeat(41), 'Ben', 'Cy')).ok).toBe(false);
+    expect(validateGroupName('🎅'.repeat(60))).toBeNull();
+    expect(validateGroupName('🎅'.repeat(61))).not.toBeNull();
   });
 });

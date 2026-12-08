@@ -41,6 +41,15 @@ describe('createDraw', () => {
     expect(receivers.size).toBe(people.length);
   });
 
+  it('keeps the plain-text pairings out of the saved draw', async () => {
+    const result = await createDraw('Office', people);
+    if (!result.ok) throw new Error(result.error);
+    expect(Object.keys(result.draw).sort()).toEqual(['createdAt', 'entries', 'groupName', 'id']);
+    for (const entry of result.draw.entries) {
+      expect(Object.keys(entry).sort()).toEqual(['name', 'sent', 'ticket']);
+    }
+  });
+
   it('returns unsupported when Web Crypto is missing', async () => {
     const real = globalThis.crypto;
     vi.stubGlobal('crypto', { getRandomValues: real.getRandomValues.bind(real) });

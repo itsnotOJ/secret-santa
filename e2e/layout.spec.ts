@@ -74,6 +74,7 @@ test('every screen fits with text at twice the size', async ({ page }) => {
 
   await page.goto(`/r#${await makeTicket({ from: 'Ann', to: 'Oluwaseun Adebayo-Okonkwo' })}`);
   await enlarge();
+  await expect(page.getByRole('button', { name: 'Reveal my match' })).toBeVisible();
   await expectFits(page);
   await reveal(page, 'Ann');
   await expectFits(page);

@@ -26,6 +26,10 @@ function watchConsole(context: BrowserContext, into: string[]) {
     if (GOOGLE_FONTS.test(message.location().url) || PRECONNECTED.test(message.text())) return;
     into.push(`${message.type()}: ${message.text()}`);
   });
+  context.on('dialog', (dialog) => {
+    into.push(`dialog: ${dialog.type()}`);
+    void dialog.dismiss();
+  });
   context.on('weberror', (error) => into.push(`uncaught: ${error.error().message}`));
 }
 
@@ -40,15 +44,15 @@ async function skipFonts(context: BrowserContext) {
   );
 }
 
-/**
- * `test` with two additions: every test fails if its page prints to the console or throws, and
- * `openFresh` opens a page the way another person's phone would, sharing nothing with the first.
- */
 export interface TestOptions {
   /** Load the real Google Fonts, for tests that measure text or run on the live site. */
   realFonts: boolean;
 }
 
+/**
+ * `test` with two additions: every test fails if its page prints to the console, throws or opens
+ * a dialog, and `openFresh` opens a page the way another person's phone would, sharing nothing with the first.
+ */
 export const test = base.extend<
   TestOptions & {
     consoleOutput: string[];
@@ -102,7 +106,7 @@ export async function useClipboard(context: BrowserContext, { real = false } = {
   }, real);
 }
 
-export async function readClipboard(page: Page): Promise<string> {
+async function readClipboard(page: Page): Promise<string> {
   const text = await page.evaluate(() => navigator.clipboard.readText());
   // The Windows clipboard changes line breaks.
   return text.replace(/\r\n/g, '\n');

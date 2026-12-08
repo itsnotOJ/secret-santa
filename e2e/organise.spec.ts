@@ -26,7 +26,8 @@ const NAMES_ONLY = NAMES.map((name) => ({ name }));
 test(
   'a whole draw: everyone gets one person, never themselves, with the right hints',
   { tag: '@live' },
-  async ({ page, context, browserName, openFresh }) => {
+  async ({ page, context, browserName, openFresh, baseURL }) => {
+    test.slow(); // five separate browser contexts
     await useClipboard(context, { real: browserName === 'chromium' });
     await page.goto('/');
     await page.getByLabel('Group name').fill(GROUP);
@@ -42,6 +43,8 @@ test(
     const matches = new Map<string, string>();
     for (const [name, message] of messages) {
       expect(message).toContain(`🎅 Secret Santa · ${GROUP}\nHi ${name}! `);
+      expect(message).toContain(`
+${new URL(baseURL ?? '').origin}/r#`);
       const phone = await openFresh(linkPath(message));
       await expect(phone.getByText(GROUP)).toBeVisible();
       const { recipient, hints } = await reveal(phone, name);

@@ -1,19 +1,5 @@
 # TODOS
 
-## Design
-
-### Write DESIGN.md before Prompt 4
-
-**What:** Run /design-consultation to write DESIGN.md: type scale, component rules, states and voice.
-
-**Why:** Prompt 4's visual polish needs one fixed reference. Without it, styles drift screen by screen. The tokens in `src/styles/tokens.css` cover values but not rules.
-
-**Context:** Proposed by the design review of the Prompt 2 screens (issue 18, 2026-12-04) and accepted as a TODO. It needs the organiser screens to exist first, so the consultation can look at them.
-
-**Effort:** S (human ~1h / CC ~20min)
-**Priority:** P2
-**Depends on:** Prompt 2 screens built
-
 ## Organiser screens
 
 ### Decide how two open tabs share one draw
@@ -56,7 +42,19 @@ The Send screen already refuses to hand out links from a replaced draw, and Edit
 
 **Effort:** S (human ~1h / CC ~10min)
 **Priority:** P3
-**Depends on:** Prompt 4 polish
+**Depends on:** A design decision
+
+### Say how long a saved draw lasts
+
+**What:** Decide whether the Send screen should warn that a saved draw can disappear, and in what words.
+
+**Why:** "Keep this page in case someone loses their message" relies on browser storage. Safari can delete it after about a week without a visit, and a home-screen icon or another browser doesn't share it.
+
+**Context:** From the v1.0.0 review (2026-12-08), from platform knowledge and not tested on a phone. Check on an iPhone first, including whether `navigator.storage.persist()` helps.
+
+**Effort:** S (human ~1h / CC ~10min)
+**Priority:** P2
+**Depends on:** A check on a real iPhone
 
 ## Participant screens
 
@@ -86,7 +84,7 @@ The Send screen already refuses to hand out links from a replaced draw, and Edit
 
 **Context:**
 
-- Approved in eng review D17 (task T14, `ticket.ts:78-91`).
+- Approved in eng review D17 (task T14, `encodeTicket` in `src/lib/ticket.ts`).
 - Deferred by CEO review D28 on 2026-12-04. Anyone who sees a link can open it, since the key is inside, so hiding the length protects little.
 - Padding makes every link about 140 characters longer.
 - Adding it later is safe: trailing spaces parse fine, and old links keep decoding.

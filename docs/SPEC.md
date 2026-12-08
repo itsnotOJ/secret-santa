@@ -11,6 +11,11 @@ Hosted on Vercel as a static site.
 
 ## Organiser flow
 
+A new organiser first sees the **cover**: a wrapped present with the name, a line
+on what the app does, and **"Start now"** on the gift tag. Under the line, "Received
+a message? Open it here" leads to the paste screen. The cover is skipped once a
+name or group name has been typed, or a draw is saved.
+
 1. Optionally enters a **group name** (≤ 60 characters).
 2. Adds **names**:
    - minimum 3, maximum 50 people
@@ -123,3 +128,7 @@ page `#2a0a0d`, tags `#1c1213` with a lighter edge, lighter pine buttons
 `#2f7559`. Young Serif for headings, Inter for body text. One centred column,
 520 px at most. The reveal is the only animation. 44 px tap targets, 16 px
 inputs, visible focus, respects reduced motion.
+
+The cover is the exception to the colours and the column: the picture
+`src/assets/cover.webp` (green wrapping paper, holly-red ribbon) fills the screen in
+both themes, with the button always on its tag.

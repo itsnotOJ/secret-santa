@@ -1,0 +1,145 @@
+/*
+ * The cover: one picture (src/assets/cover.webp, 1239 x 1269) filling the screen.
+ * The picture is sized and placed here, not with object-fit, so the button stays on its tag.
+ * Percentages and fractions below are positions measured in the picture.
+ */
+
+html:has(.cover),
+body:has(.cover) {
+  background: var(--color-cover);
+}
+
+.cover {
+  --ribbon: 47.5; /* how far down the screen the ribbon's top edge is, in %; the rows match */
+  --ratio: calc(1239 / 1269);
+  --upright: 16svh; /* from the screen's right edge to the upright ribbon */
+
+  position: relative;
+  display: grid;
+  grid-template-rows: 47.5fr 52.5fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--color-cover);
+  color: var(--color-text-on-cover);
+}
+
+.cover__text {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  /* Stops short of the upright ribbon, unless the reader's text is very large. */
+  max-width: min(100vw, max(100vw - var(--upright), 13rem));
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-2) var(--space-4)
+    calc(max(var(--space-4), 5vw) + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.cover h1 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-cover);
+  line-height: 1;
+}
+
+.cover p {
+  max-width: 28rem;
+  margin: 0;
+  font-size: var(--text-cover-copy);
+}
+
+.cover p span {
+  white-space: nowrap;
+}
+
+.cover__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  margin-top: var(--space-2);
+  color: inherit;
+  font-size: var(--text-cover-copy);
+  font-weight: 600;
+  text-wrap: balance;
+  pointer-events: auto;
+}
+
+.cover__art {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.cover__picture {
+  /* Wide enough to reach both sides, and the top and bottom from the ribbon. */
+  --width: max(
+    100cqw,
+    var(--ribbon) / 47.5 * 100cqh * var(--ratio),
+    (100 - var(--ribbon)) / 52.5 * 100cqh * var(--ratio)
+  );
+
+  position: absolute;
+  top: calc(var(--ribbon) * 1cqh - 0.475 * var(--width) / var(--ratio));
+  left: min(0px, 100cqw - 0.9 * var(--width)); /* on narrow screens, keep the tag in view */
+  width: var(--width);
+}
+
+.cover__picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cover__tag {
+  position: absolute;
+  left: 66.5%;
+  top: 63%;
+  width: 21.2%;
+  height: 14.5%;
+  display: grid;
+  place-items: center;
+  transform: rotate(-7.5deg);
+}
+
+.cover__tag .button {
+  white-space: nowrap;
+}
+
+/* Short phones: a lower ribbon, so the text above it fits without scrolling. */
+@media (max-aspect-ratio: 1/1) and (max-height: 650px) {
+  .cover {
+    --ribbon: 60;
+    --upright: 20svh;
+
+    grid-template-rows: 60fr 40fr;
+  }
+
+  .cover h1 {
+    margin-bottom: var(--space-1);
+  }
+
+  .cover__link {
+    margin-top: var(--space-1);
+  }
+}
+
+/* Wide screens: the name and copy hang together below the ribbon, left of the tag. */
+@media (min-aspect-ratio: 1/1) {
+  .cover {
+    --ribbon: 36;
+
+    grid-template-rows: 36fr 64fr;
+  }
+
+  .cover__text {
+    grid-row: 2;
+    align-self: start;
+    max-width: 64vw;
+    padding: calc(5vw + var(--space-4)) 0 var(--space-2)
+      calc(max(var(--space-6), 6vw) + env(safe-area-inset-left)); /* 5vw clears the ribbon */
+  }
+
+  .cover__tag .button {
+    padding: max(var(--space-2), 0.8vw) max(var(--space-4), 1.6vw);
+    font-size: var(--text-cover-copy);
+  }
+}

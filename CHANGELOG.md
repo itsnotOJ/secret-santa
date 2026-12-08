@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- A cover for new organisers: a wrapped present with a "Start now" button on its gift tag.
+
+### Changed
+
+- The link for people whose message didn't open is now on the cover, and reads "Received a message?
+  Open it here".
+
 ## [1.0.0] - 2026-12-08
 
 The first release.

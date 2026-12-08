@@ -112,6 +112,13 @@ async function readClipboard(page: Page): Promise<string> {
   return text.replace(/\r\n/g, '\n');
 }
 
+/** A new organiser's way in: the cover, then Setup. */
+export async function openSetup(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start now' }).click();
+  await expect(page.getByLabel('Add a name')).toBeFocused();
+}
+
 export async function addPeople(page: Page, people: readonly Person[]) {
   for (const { name, hints } of people) {
     await page.getByLabel('Add a name').fill(name);

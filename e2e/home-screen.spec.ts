@@ -1,5 +1,5 @@
 import type { APIRequestContext } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, openSetup, test } from './fixtures.ts';
 
 // What "Add to Home Screen" and link previews read: the files and tags, not how a phone draws them.
 
@@ -24,7 +24,7 @@ function hex(rgb: string): string {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`theme colour matches the ${colorScheme} page`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto('/');
+    await openSetup(page);
     const background = await page.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     );
@@ -37,7 +37,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('manifest has the page colours and icons of the stated size', async ({ page, request }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await openSetup(page);
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = await (await request.get(href ?? '')).json();
   const background = hex(

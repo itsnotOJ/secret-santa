@@ -3,6 +3,7 @@ import {
   copyMessage,
   expect,
   linkPath,
+  openSetup,
   reveal,
   shuffle,
   shuffleButton,
@@ -29,7 +30,7 @@ test(
   async ({ page, context, browserName, openFresh, baseURL }) => {
     test.slow(); // five separate browser contexts
     await useClipboard(context, { real: browserName === 'chromium' });
-    await page.goto('/');
+    await openSetup(page);
     await page.getByLabel('Group name').fill(GROUP);
     await addPeople(page, PEOPLE);
     await shuffle(page);
@@ -68,7 +69,7 @@ test('Send uses the share sheet, and closing it leaves the person unsent', async
       },
     });
   });
-  await page.goto('/');
+  await openSetup(page);
   await addPeople(page, NAMES_ONLY);
   await shuffle(page);
   const shareCalls = () =>
@@ -89,7 +90,7 @@ test('Send uses the share sheet, and closing it leaves the person unsent', async
 
 test.describe('saved on the phone', () => {
   test('a reload during setup keeps the group, names and hints', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     await page.getByLabel('Group name').fill(GROUP);
     await addPeople(page, PEOPLE.slice(0, 2));
     await page.reload();
@@ -102,7 +103,7 @@ test.describe('saved on the phone', () => {
 
   test('a reload on the send list keeps the draw and who was sent', async ({ page, context }) => {
     await useClipboard(context);
-    await page.goto('/');
+    await openSetup(page);
     await page.getByLabel('Group name').fill(GROUP);
     await addPeople(page, NAMES_ONLY);
     await shuffle(page);
@@ -124,7 +125,7 @@ test.describe('starting again', () => {
     openFresh,
   }) => {
     await useClipboard(context);
-    await page.goto('/');
+    await openSetup(page);
     await addPeople(page, PEOPLE);
     await shuffle(page);
     const oldMessage = await copyMessage(page, 'Ann');
@@ -145,7 +146,7 @@ test.describe('starting again', () => {
   });
 
   test('the confirmation goes away by itself', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     await addPeople(page, NAMES_ONLY);
     await shuffle(page);
     await page.getByRole('button', { name: 'Edit & reshuffle' }).click();
@@ -157,7 +158,7 @@ test.describe('starting again', () => {
   });
 
   test('a double-tap on New draw does not erase the draw', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     await addPeople(page, NAMES_ONLY);
     await shuffle(page);
     await page.getByRole('button', { name: 'New draw' }).dblclick();
@@ -167,14 +168,14 @@ test.describe('starting again', () => {
   });
 
   test('New draw asks first, then forgets everything', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     await page.getByLabel('Group name').fill(GROUP);
     await addPeople(page, NAMES_ONLY);
     await shuffle(page);
     await tapAndConfirm(page, 'New draw', /This clears every name from this phone/);
 
     await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);
-    await page.reload();
+    await openSetup(page); // the cover is back, as for a new organiser
     await expect(page.getByLabel('Group name')).toHaveValue('');
     await expect(page.getByText('Add 3 more people to shuffle')).toBeVisible();
   });
@@ -182,7 +183,7 @@ test.describe('starting again', () => {
 
 test.describe('validation', () => {
   test('a duplicate name is refused, whatever its case or spacing', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     await addPeople(page, [{ name: 'Ann Lee' }]);
     await addPeople(page, [{ name: '  ann   LEE ' }]);
     await expect(page.getByText('Ann Lee is already on the list.')).toBeVisible();
@@ -191,7 +192,7 @@ test.describe('validation', () => {
   });
 
   test('Shuffle does nothing with fewer than 3 people', async ({ page }) => {
-    await page.goto('/');
+    await openSetup(page);
     for (const [name, text] of [
       ['Ann', 'Add 2 more people to shuffle'],
       ['Ben', 'Add 1 more person to shuffle'],
@@ -210,7 +211,7 @@ test.describe('validation', () => {
 
   test('a 51st person cannot be added, and 50 can be drawn', async ({ page }) => {
     test.slow(); // 50 people take about 50 seconds in WebKit on CI
-    await page.goto('/');
+    await openSetup(page);
     await addPeople(
       page,
       Array.from({ length: 50 }, (_, i) => ({ name: `Person ${i + 1}` })),

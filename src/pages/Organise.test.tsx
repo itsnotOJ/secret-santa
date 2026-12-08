@@ -32,7 +32,12 @@ function makeNav() {
 }
 
 function renderOrganise(
-  options: { storage?: AppStorage; nav?: ShareCapable; cryptoSupported?: boolean } = {},
+  options: {
+    storage?: AppStorage;
+    nav?: ShareCapable;
+    cryptoSupported?: boolean;
+    stayOnCover?: boolean;
+  } = {},
 ) {
   const storage = options.storage ?? createStorage(memoryStore());
   const nav = options.nav ?? makeNav();
@@ -40,6 +45,9 @@ function renderOrganise(
   const view = render(
     <Organise storage={storage} nav={nav} cryptoSupported={options.cryptoSupported ?? true} />,
   );
+  // Past the cover, which only shows when nothing has been started.
+  const start = screen.queryByRole('button', { name: 'Start now' });
+  if (start && !options.stayOnCover) fireEvent.click(start);
   return { user, storage, nav, ...view };
 }
 
@@ -68,23 +76,52 @@ async function savedDrawStorage(groupName = '') {
   return storage;
 }
 
+describe('Cover', () => {
+  const startButton = () => screen.queryByRole('button', { name: 'Start now' });
+
+  it('says what the app does, and Start now opens Setup ready to type', async () => {
+    const { user } = renderOrganise({ stayOnCover: true });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Secret Santa');
+    expect(screen.getByText(/send each person a private link/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start now' }));
+    expect(screen.getByLabelText('Add a name')).toHaveFocus();
+    expect(startButton()).not.toBeInTheDocument();
+  });
+
+  it('links to the paste screen for people whose message link did not open', async () => {
+    const { user } = renderOrganise({ stayOnCover: true });
+    const link = () => screen.queryByRole('link', { name: 'Received a message? Open it here' });
+    expect(link()).toHaveAttribute('href', '/r');
+    await user.click(screen.getByRole('button', { name: 'Start now' }));
+    expect(link()).not.toBeInTheDocument();
+  });
+
+  it('comes back if nothing was typed', () => {
+    const { storage, unmount } = renderOrganise();
+    unmount();
+    renderOrganise({ storage, stayOnCover: true });
+    expect(startButton()).toBeInTheDocument();
+  });
+
+  it.each([
+    { groupName: 'Office', participants: [] },
+    { groupName: '', participants: [{ name: 'Ann', hints: '' }] },
+  ])('is skipped once a draft is started: %j', (draft) => {
+    const storage = createStorage(memoryStore());
+    storage.saveDraft(draft);
+    renderOrganise({ storage, stayOnCover: true });
+    expect(startButton()).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Add a name')).toBeInTheDocument();
+  });
+
+  it('is skipped when a draw is saved', async () => {
+    renderOrganise({ storage: await savedDrawStorage(), stayOnCover: true });
+    expect(startButton()).not.toBeInTheDocument();
+    expect(screen.getByText('0 of 3 sent')).toBeInTheDocument();
+  });
+});
+
 describe('Setup screen', () => {
-  it('links to the paste screen for people whose message link did not open', () => {
-    renderOrganise();
-    expect(screen.getByRole('link', { name: 'Got a Secret Santa message?' })).toHaveAttribute(
-      'href',
-      '/r',
-    );
-  });
-
-  it('opens that link in a new tab when names are only in memory', () => {
-    renderOrganise({ storage: { ...createStorage(memoryStore()), persistent: false } });
-    expect(screen.getByRole('link', { name: 'Got a Secret Santa message?' })).toHaveAttribute(
-      'target',
-      '_blank',
-    );
-  });
-
   it('shows the empty state before anyone is added', () => {
     renderOrganise();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Secret Santa');

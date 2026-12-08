@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addPeople, expect, makeTicket, reveal, shuffle, test } from './fixtures.ts';
+import { addPeople, expect, makeTicket, openSetup, reveal, shuffle, test } from './fixtures.ts';
 
 const WIDTH = 360;
 const NAMES = [
@@ -32,7 +32,7 @@ async function expectFits(page: Page) {
 }
 
 test('long, accented, Chinese and emoji names fit the organiser screens', async ({ page }) => {
-  await page.goto('/');
+  await openSetup(page);
   await addPeople(
     page,
     NAMES.map((name) => ({ name })),
@@ -62,7 +62,7 @@ test('every screen fits with text at twice the size', async ({ page }) => {
     page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
-  await page.goto('/');
+  await openSetup(page);
   await enlarge();
   await addPeople(
     page,

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addPeople, expect, makeTicket, shuffle, test } from './fixtures.ts';
+import { addPeople, expect, makeTicket, openSetup, shuffle, test } from './fixtures.ts';
 
 // The measurable rules in docs/SPEC.md, "Design direction".
 
@@ -21,6 +21,9 @@ async function expectSizes(page: Page) {
 
 test('tap targets are at least 44px and inputs at least 16px on every screen', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Start now' })).toBeVisible();
+  await expectSizes(page);
+  await openSetup(page);
   await addPeople(page, [{ name: 'Ann', hints: 'Tea' }, { name: 'Ben' }, { name: 'Cy' }]);
   await expectSizes(page);
   await shuffle(page);
@@ -37,7 +40,7 @@ test('tap targets are at least 44px and inputs at least 16px on every screen', a
 });
 
 test('a focused field has the gold ring', async ({ page }) => {
-  await page.goto('/');
+  await openSetup(page);
   await page.getByLabel('Add a name').focus();
   const outline = await page
     .getByLabel('Add a name')
@@ -47,7 +50,7 @@ test('a focused field has the gold ring', async ({ page }) => {
 
 test('the page is one column, 520px at most', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto('/');
+  await openSetup(page);
   expect((await page.getByRole('main').boundingBox())?.width).toBe(520);
 });
 

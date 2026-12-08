@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { createStorage, type AppStorage, type Draft, type SavedDraw } from '../lib/storage.ts';
 import type { ShareCapable } from '../lib/share.ts';
 import { isCryptoSupported } from '../lib/ticket.ts';
+import CoverScreen from './organiser/CoverScreen.tsx';
 import SendScreen from './organiser/SendScreen.tsx';
 import SetupScreen from './organiser/SetupScreen.tsx';
 import '../styles/organise.css';
 
 type View =
+  | { screen: 'cover' }
   | { screen: 'setup'; draft: Draft | null; focus: boolean }
   | { screen: 'send'; draw: SavedDraw; focus: boolean; saved: boolean };
 
@@ -19,21 +21,23 @@ interface Props {
 }
 
 /**
- * Organiser flow: Setup (names) -> Send (one message per person).
- * A saved draw reopens straight on Send.
+ * Organiser flow: Cover -> Setup (names) -> Send (one message per person).
+ * A saved draw reopens straight on Send, and a started draft on Setup.
  */
 export default function Organise({ storage: injected, nav, cryptoSupported }: Props) {
   const [storage] = useState(() => injected ?? createStorage());
   const [canCrypto] = useState(() => cryptoSupported ?? isCryptoSupported());
   const [view, setView] = useState<View>(() => {
     const draw = storage.loadDraw();
-    return draw
-      ? { screen: 'send', draw, focus: false, saved: true }
-      : { screen: 'setup', draft: storage.loadDraft(), focus: false };
+    if (draw) return { screen: 'send', draw, focus: false, saved: true };
+    const draft = storage.loadDraft();
+    // Setup saves an empty draft as soon as it opens, so that doesn't count as started.
+    const started = draft !== null && (draft.groupName !== '' || draft.participants.length > 0);
+    return started ? { screen: 'setup', draft, focus: false } : { screen: 'cover' };
   });
 
   useEffect(() => {
-    document.title = view.screen === 'setup' ? 'Secret Santa' : 'Send messages · Secret Santa';
+    document.title = view.screen === 'send' ? 'Send messages · Secret Santa' : 'Secret Santa';
   }, [view.screen]);
 
   /**
@@ -47,6 +51,10 @@ export default function Organise({ storage: injected, nav, cryptoSupported }: Pr
     if (!current || current.id === shown.id) return false;
     setView({ screen: 'send', draw: current, focus: true, saved: true });
     return true;
+  }
+
+  if (view.screen === 'cover') {
+    return <CoverScreen onStart={() => setView({ screen: 'setup', draft: null, focus: true })} />;
   }
 
   if (view.screen === 'send') {

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { addPeople, expect, makeTicket, reveal, shuffle, test } from './fixtures.ts';
+import { addPeople, expect, makeTicket, openSetup, reveal, shuffle, test } from './fixtures.ts';
 
 const PEOPLE = [{ name: 'Ann', hints: 'Books' }, { name: 'Ben' }, { name: 'Chioma' }];
 
@@ -24,8 +24,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     });
 
-    test('Setup: empty, with an error, and with Undo', async ({ page }) => {
+    test('Cover', async ({ page }) => {
       await page.goto('/');
+      await expect(page.getByRole('button', { name: 'Start now' })).toBeVisible();
+      await expectAccessible(page, 'cover');
+    });
+
+    test('Setup: empty, with an error, and with Undo', async ({ page }) => {
+      await openSetup(page);
       await expectAccessible(page, 'empty');
       await page.getByLabel('Group name').fill('x'.repeat(61));
       await addPeople(page, [...PEOPLE, { name: 'ann' }]);
@@ -41,7 +47,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         Object.defineProperty(navigator, 'share', { value: undefined });
         Object.defineProperty(navigator, 'clipboard', { value: undefined });
       });
-      await page.goto('/');
+      await openSetup(page);
       await addPeople(page, PEOPLE);
       await shuffle(page);
       await expectAccessible(page, 'list');

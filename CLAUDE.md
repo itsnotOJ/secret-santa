@@ -43,11 +43,11 @@ then test:e2e.
   - `site-url.ts` — build-time public origin (VITE_SITE_URL / Vercel), validated.
   - `organise.ts` — validated people -> saved draw (match + tickets + id).
   - `share.ts` — share sheet / clipboard and the "sent" rule.
-- `src/pages/` — `Organise.tsx` (Setup -> Send, components in `organiser/`) and `Reveal.tsx`
+- `src/pages/` — `Organise.tsx` (Cover -> Setup -> Send, components in `organiser/`) and `Reveal.tsx`
   (greeting -> reveal, plus paste and unsupported-browser screens, components in `reveal/`).
 - `src/styles/` — `tokens.css` (all design values), `base.css` (resets, globals),
   `organise.css` (organiser screens, plus the buttons, fields and masthead the reveal page
-  shares), `reveal.css` (participant screens).
+  shares), `cover.css` (the cover), `reveal.css` (participant screens).
 - `assets-src/` — SVG sources for icons and the OG image. `public/` holds the
   rendered output; don't hand-edit the PNGs.
 

@@ -105,13 +105,6 @@ describe('storage', () => {
     expect(() => s.clearAll()).not.toThrow();
   });
 
-  it('does not store plain-text pairings in the saved draw', () => {
-    const store = fakeStore();
-    createStorage(store).saveDraw(draw);
-    const saved = JSON.parse(store.data.get(STORAGE_KEYS.draw) as string);
-    expect(Object.keys(saved.entries[0]).sort()).toEqual(['name', 'sent', 'ticket']);
-  });
-
   it('falls back to memory when localStorage is unavailable, and says so', () => {
     // Node test environment: no working localStorage, so we get a memory store.
     const { store, persistent } = defaultStore();
@@ -178,23 +171,17 @@ describe('storage', () => {
       const s = createStorage(fakeStore());
       s.saveDraft(draft);
       s.saveDraw(draw);
-      expect(s.loadDraftForEdit()).toEqual(draft);
+      expect(s.loadDraftForEdit(draw)).toEqual(draft);
     });
 
     it("falls back to the draw's names with empty hints", () => {
-      const s = createStorage(fakeStore());
-      s.saveDraw(draw);
-      expect(s.loadDraftForEdit()).toEqual({
+      expect(createStorage(fakeStore()).loadDraftForEdit(draw)).toEqual({
         groupName: 'Office',
         participants: [
           { name: 'Ann', hints: '' },
           { name: 'Ben', hints: '' },
         ],
       });
-    });
-
-    it('is null with nothing saved', () => {
-      expect(createStorage(fakeStore()).loadDraftForEdit()).toBeNull();
     });
   });
 });

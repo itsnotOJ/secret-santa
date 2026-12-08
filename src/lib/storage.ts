@@ -13,7 +13,7 @@
 import type { ParticipantInput } from './draw.ts';
 import { randomBytes } from './random.ts';
 
-export const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 1;
 const PREFIX = `secret-santa:v${STORAGE_VERSION}:`;
 export const STORAGE_KEYS = {
   draft: `${PREFIX}draft`,
@@ -91,7 +91,7 @@ function isParticipantInput(v: unknown): v is ParticipantInput {
   return isRecord(v) && isString(v.name) && isString(v.hints);
 }
 
-export function isDraft(v: unknown): v is Draft {
+function isDraft(v: unknown): v is Draft {
   return (
     isRecord(v) &&
     isString(v.groupName) &&
@@ -104,7 +104,7 @@ function isDrawEntry(v: unknown): v is DrawEntry {
   return isRecord(v) && isString(v.name) && isString(v.ticket) && typeof v.sent === 'boolean';
 }
 
-export function isSavedDraw(v: unknown): v is SavedDraw {
+function isSavedDraw(v: unknown): v is SavedDraw {
   return (
     isRecord(v) &&
     isString(v.id) &&
@@ -177,23 +177,18 @@ export function createStorage(store?: KeyValueStore, persistent = true) {
 
     loadDraft,
     saveDraft: (draft: Draft): boolean => write(kv, STORAGE_KEYS.draft, draft),
-    clearDraft: (): void => remove(kv, STORAGE_KEYS.draft),
 
     /**
      * The names to edit after "Edit & reshuffle". The draft is kept while a
      * draw exists, so normally that's it; if the draft is gone, fall back to
-     * the draw's names with empty hints (hints only live inside tickets).
+     * the names of the draw on screen with empty hints (hints only live inside
+     * tickets). The draw is passed in because storage may have lost it too.
      */
-    loadDraftForEdit: (): Draft | null => {
-      const draft = loadDraft();
-      if (draft) return draft;
-      const draw = loadDraw();
-      if (!draw) return null;
-      return {
+    loadDraftForEdit: (draw: SavedDraw): Draft =>
+      loadDraft() ?? {
         groupName: draw.groupName,
         participants: draw.entries.map((e) => ({ name: e.name, hints: '' })),
-      };
-    },
+      },
 
     loadDraw,
     saveDraw: (draw: SavedDraw): boolean => write(kv, STORAGE_KEYS.draw, draw),

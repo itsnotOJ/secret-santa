@@ -47,7 +47,7 @@ const KEY_BYTES = 16;
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const MIN_TICKET_BYTES = KEY_BYTES + IV_BYTES + TAG_BYTES + 1;
-/** Smallest possible ticket in base64url characters; used by extractTicket. */
+/** Smallest possible ticket in base64url characters; used by extractTicketCandidates. */
 export const MIN_TICKET_CHARS = Math.ceil((MIN_TICKET_BYTES * 4) / 3);
 
 const BASE64URL_RE = /^[A-Za-z0-9_-]*$/;
@@ -82,20 +82,23 @@ async function importKey(raw: Uint8Array<ArrayBuffer>, usage: KeyUsage): Promise
   return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, [usage]);
 }
 
-/** Encrypts a payload into a ticket string, using a fresh random key and IV. */
+/**
+ * Encrypts a payload into a ticket string, using a fresh random key and IV. Tries again if the
+ * ticket ends in "-" or "_": apps that make links tappable can leave those out of the link.
+ */
 export async function encodeTicket(payload: TicketPayload): Promise<EncodeResult> {
   if (!isCryptoSupported()) return { ok: false, error: 'unsupported' };
+  const { v, from, to, hints, group } = payload;
+  const plaintext = new TextEncoder().encode(JSON.stringify({ v, from, to, hints, group }));
+  for (;;) {
+    const ticket = await encrypt(plaintext);
+    if (/[A-Za-z0-9]$/.test(ticket)) return { ok: true, ticket };
+  }
+}
+
+async function encrypt(plaintext: Uint8Array<ArrayBuffer>): Promise<string> {
   const key = randomBytes(KEY_BYTES);
   const iv = randomBytes(IV_BYTES);
-  const plaintext = new TextEncoder().encode(
-    JSON.stringify({
-      v: payload.v,
-      from: payload.from,
-      to: payload.to,
-      hints: payload.hints,
-      group: payload.group,
-    }),
-  );
   const cipher = new Uint8Array(
     await crypto.subtle.encrypt(
       { name: 'AES-GCM', iv },
@@ -107,7 +110,7 @@ export async function encodeTicket(payload: TicketPayload): Promise<EncodeResult
   out.set(key, 0);
   out.set(iv, KEY_BYTES);
   out.set(cipher, KEY_BYTES + IV_BYTES);
-  return { ok: true, ticket: toBase64Url(out) };
+  return toBase64Url(out);
 }
 
 function isWithin(value: unknown, max: number, allowEmpty: boolean): value is string {
@@ -177,11 +180,6 @@ export function extractTicketCandidates(text: string): string[] {
     }
   }
   return found;
-}
-
-/** The single most likely ticket in the text, or null. */
-export function extractTicket(text: string): string | null {
-  return extractTicketCandidates(text)[0] ?? null;
 }
 
 export type PastedDecodeResult =

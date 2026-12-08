@@ -86,7 +86,7 @@ describe('Reveal: a valid link', () => {
     openAt(`#${await ticketFor({ ...ann, group: '' })}`);
     renderReveal();
     await screen.findByRole('heading', { name: 'Hi, Ann' });
-    expect(screen.queryByText('Office 2026')).not.toBeInTheDocument();
+    expect(document.querySelector('.reveal-group')).toBeNull();
   });
 
   it('renders names as plain text', async () => {

@@ -61,7 +61,7 @@ export default function PasteScreen({ reason, focusHeading, onSubmit }: Props) {
         </p>
       </header>
 
-      <form className="tag-card paste" onSubmit={(e) => void submit(e)} noValidate>
+      <form className="tag-card" onSubmit={(e) => void submit(e)} noValidate>
         <div className="field">
           <label htmlFor={ids.field}>Your message</label>
           <textarea

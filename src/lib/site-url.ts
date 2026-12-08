@@ -1,7 +1,7 @@
 /**
  * The site's public origin, worked out at build time. Used for Open Graph
  * tags (scrapers need absolute URLs) and for every reveal link, so a draw run
- * from a Vercel preview or a LAN dev server still links to the live site.
+ * from a Vercel preview still links to the live site.
  *
  * VITE_SITE_URL wins; otherwise Vercel's production domain; otherwise '' (local
  * builds, where links fall back to the page's own origin).

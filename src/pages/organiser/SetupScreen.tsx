@@ -5,6 +5,7 @@ import {
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
   cleanGroupName,
+  cleanHints,
   cleanName,
   textLength,
   validateGroupName,
@@ -151,7 +152,7 @@ export default function SetupScreen({
   const canCrypto = cryptoSupported && !cryptoFailed;
   const ready = enoughPeople && validation.ok && !groupError && canCrypto && !busy;
   const full = people.length >= MAX_PARTICIPANTS;
-  const groupLength = textLength(groupName.trim());
+  const groupLength = textLength(cleanGroupName(groupName));
 
   function add(event: FormEvent) {
     event.preventDefault();
@@ -273,7 +274,7 @@ export default function SetupScreen({
             />
             {groupLength >= GROUP_COUNTER_FROM && (
               <p id={`${ids.groupHelp}-count`} className="field__count">
-                {groupLength}/{MAX_GROUP_NAME_LENGTH}
+                {`${groupLength}/${MAX_GROUP_NAME_LENGTH}`}
               </p>
             )}
             {groupError && (
@@ -329,13 +330,15 @@ export default function SetupScreen({
                 .map((e) => nameError(e, person.name))
                 .filter((m): m is string => m !== null);
               const hintsTooLong = errors.some((e) => e.code === 'hints_too_long');
-              const hintsLength = textLength(person.hints.trim());
+              const hintsLength = textLength(cleanHints(person.hints));
               const hintsOpen = openHints.has(person.id) || person.hints !== '';
               const hintsId = `${ids.add}-hints-${person.id}`;
               return (
                 <li key={person.id} className="gift-tag">
                   <div className="gift-tag__head">
-                    <span className="gift-tag__name">{person.name}</span>
+                    <span translate="no" className="gift-tag__name">
+                      {person.name}
+                    </span>
                     <button
                       type="button"
                       className="icon-button"
@@ -380,8 +383,7 @@ export default function SetupScreen({
                           className={hintsTooLong ? 'field__error' : 'field__count'}
                           aria-live={hintsTooLong ? 'polite' : 'off'}
                         >
-                          {hintsLength}/{MAX_HINTS_LENGTH}
-                          {hintsTooLong && ` · hints can be up to ${MAX_HINTS_LENGTH} characters`}
+                          {`${hintsLength}/${MAX_HINTS_LENGTH}${hintsTooLong ? ` · hints can be up to ${MAX_HINTS_LENGTH} characters` : ''}`}
                         </p>
                       )}
                     </div>
@@ -405,7 +407,7 @@ export default function SetupScreen({
 
       {removed && (
         <div className="toast" role="status" {...undoTimer}>
-          <span>Removed {removed.person.name}</span>
+          <span>{`Removed ${removed.person.name}`}</span>
           {!full && (
             <button type="button" className="text-button" onClick={undo}>
               Undo

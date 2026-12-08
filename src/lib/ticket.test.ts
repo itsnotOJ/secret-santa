@@ -4,7 +4,6 @@ import {
   decodeFromPastedText,
   decodeTicket,
   encodeTicket,
-  extractTicket,
   isCryptoSupported,
   extractTicketCandidates,
   fromBase64Url,
@@ -27,6 +26,8 @@ async function encode(payload: TicketPayload): Promise<string> {
   if (!result.ok) throw new Error(result.error);
   return result.ticket;
 }
+
+const extractTicket = (text: string) => extractTicketCandidates(text)[0] ?? null;
 
 /** Flips one bit in the decoded bytes at the given offset and re-encodes. */
 function flipBit(ticket: string, offset: number): string {
@@ -56,6 +57,41 @@ describe('encodeTicket / decodeTicket', () => {
     const ticket = await encode(sample);
     expect(ticket).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(await decodeTicket(ticket)).toEqual({ ok: true, payload: sample });
+  });
+
+  // Sent links can't be reissued: if this fails, the change breaks every link already out there.
+  it('still opens a v1 ticket made by an earlier build', async () => {
+    const ticket =
+      'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaG78MdY01fprNca8ymOUdyX9U0larFIAEnb_pa3QJJz2PurBPS_KEwT6vyb6tqfA7evPC0wfbpMmHHmUPjKXfIP43O3eGX0DnTvMJiNJDNd3SNAXNFOg';
+    expect(await decodeTicket(ticket)).toEqual({
+      ok: true,
+      payload: { v: 1, from: 'Ann', to: 'Ben', hints: 'Likes jazz', group: 'Office' },
+    });
+  });
+
+  it('never ends in "-" or "_", which some apps leave out of a tappable link', async () => {
+    // 28 bytes of key and IV plus 17 here: the last byte decides the last character.
+    const cipher = (last: number) => new Uint8Array(17).fill(0xff).with(16, last).buffer;
+    const encrypt = vi
+      .spyOn(crypto.subtle, 'encrypt')
+      .mockResolvedValueOnce(cipher(0xfe)) // "-"
+      .mockResolvedValueOnce(cipher(0xff)) // "_"
+      .mockResolvedValueOnce(cipher(0xc0)); // "A"
+    const ticket = await encode(sample);
+    expect(encrypt).toHaveBeenCalledTimes(3);
+    encrypt.mockRestore();
+    expect(ticket.slice(-1)).toBe('A');
+  });
+
+  it('round-trips emoji at every length limit', async () => {
+    const payload: TicketPayload = {
+      v: 1,
+      from: '🎄'.repeat(40),
+      to: '🎅'.repeat(40),
+      hints: '🎁'.repeat(200),
+      group: '🎅'.repeat(60),
+    };
+    expect(await decodeTicket(await encode(payload))).toEqual({ ok: true, payload });
   });
 
   it('round-trips unicode names, emoji and line breaks', async () => {
@@ -128,6 +164,7 @@ describe('encodeTicket / decodeTicket', () => {
       );
       return toBase64Url(new Uint8Array([...key, ...iv, ...cipher]));
     };
+    expect((await decodeTicket(await encryptJson(sample))).ok).toBe(true);
     for (const bad of [
       { ...sample, v: 2 },
       { ...sample, to: '' },

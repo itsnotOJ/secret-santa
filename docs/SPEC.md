@@ -37,7 +37,8 @@ Hosted on Vercel as a static site.
      by hand. "Sent" means "handed to another app"; the app can't know the
      message was actually delivered.
    - Links always use the site's public address (set at build time), even if
-     the organiser opened a preview deploy or a LAN dev server.
+     the organiser opened a preview deploy. Local builds with no address set use
+     the page's own.
 5. The **draft** and the **finished draw** are saved in `localStorage` on the
    organiser's phone only, so they can send messages later.
    - The saved draw holds each person's name and ticket, not the plain-text
@@ -73,6 +74,8 @@ Hosted on Vercel as a static site.
   12-byte IV per ticket.
 - Format: `key (16 bytes) + iv (12 bytes) + ciphertext (incl. 16-byte tag)`,
   base64url-encoded without padding.
+- Always ends in a letter or digit (a new key is drawn if not), because some apps
+  leave a final `-` or `_` out of a tappable link.
 - Lives in the URL **hash**, so browsers never send it to Vercel and it isn't
   in server logs.
 - **Purpose:** the organiser can copy and send messages without seeing who got

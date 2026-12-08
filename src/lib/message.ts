@@ -35,11 +35,3 @@ export function buildMessage({ group, name, link }: MessageParts): string {
   const heading = group.trim() ? `🎅 Secret Santa · ${group.trim()}` : '🎅 Secret Santa';
   return `${heading}\nHi ${name}! Tap to see who you're buying for:\n${link}\n\nKeep it secret 🤫`;
 }
-
-/**
- * Data for navigator.share. The link is only inside `text`: passing `url`
- * as well makes some apps (WhatsApp, iOS Messages) show it twice.
- */
-export function buildShareData(parts: MessageParts): ShareData {
-  return { text: buildMessage(parts) };
-}

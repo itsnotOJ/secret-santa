@@ -32,6 +32,12 @@ interface Props {
   onNewDraw: () => void;
 }
 
+/** A different draw is stored now. A missing one doesn't count: it was cleared, not replaced. */
+function isReplaced(storage: AppStorage, id: string): boolean {
+  const stored = storage.loadDraw();
+  return stored !== null && stored.id !== id;
+}
+
 export default function SendScreen({
   draw,
   storage,
@@ -76,6 +82,15 @@ export default function SendScreen({
     fallbackText.current?.select();
   }, [fallbackFor]);
 
+  // The copy-by-hand box needs no tap here to be used, so also check when another tab saves.
+  useEffect(() => {
+    const check = () => {
+      if (saved && isReplaced(storage, draw.id)) setStale(true);
+    };
+    window.addEventListener('storage', check);
+    return () => window.removeEventListener('storage', check);
+  }, [saved, storage, draw.id]);
+
   const confirmTimer = useTimedReset(confirming, CONFIRM_MS, () => setConfirming(null));
 
   const origin = revealOrigin(siteUrl, window.location.origin);
@@ -99,11 +114,11 @@ export default function SendScreen({
     }
     if (result === 'stale') setStale(true);
     if (result === 'failed') setSaveFailed(true);
-    // Functional updates: this can run after an await, with older state captured.
     // The ref is always current, even after an await, so the count below is right.
     const updated = entriesRef.current.map((e) => (e.name === name ? { ...e, sent: true } : e));
     entriesRef.current = updated;
     setEntries(updated);
+    // Functional updates, for the same reason.
     setNotes((prev) => new Map(prev).set(name, note));
     setFallbackFor((current) => (current === name ? null : current));
     const count = updated.filter((e) => e.sent).length;
@@ -130,8 +145,8 @@ export default function SendScreen({
     if (pending !== null || stale) return;
     // Another tab may have saved a newer draw: never hand out an outdated link.
     // Only a different stored draw counts; a missing one is handled in markSent.
-    const stored = inStorage ? storage.loadDraw() : null;
-    if (stored && stored.id !== draw.id) {
+    // `saved`, not `inStorage`: a draw that vanished can still be replaced afterwards.
+    if (saved && isReplaced(storage, draw.id)) {
       setStale(true);
       return;
     }
@@ -153,12 +168,19 @@ export default function SendScreen({
     else onNewDraw();
   }
 
+  // One string per element here and in the counts: a browser translating the page replaces text
+  // nodes, and React crashes when it removes one of several that is no longer there.
+  const warning =
+    confirming === null
+      ? ''
+      : `${confirming === 'new' ? 'This clears every name from this phone. ' : ''}${OLD_LINKS_WARNING}`;
+
   const fallbackEntry = entries.find((e) => e.name === fallbackFor);
 
   return (
     <main className="page">
       <header className="masthead">
-        <h1 ref={heading} tabIndex={-1}>
+        <h1 ref={heading} tabIndex={-1} translate={draw.groupName ? 'no' : undefined}>
           {draw.groupName || 'Matched!'}
         </h1>
         <p className="masthead__sub">
@@ -179,9 +201,9 @@ export default function SendScreen({
         </p>
       )}
 
-      <section className="send" aria-labelledby={`${warningId}-progress`}>
+      <section aria-labelledby={`${warningId}-progress`}>
         <p id={`${warningId}-progress`} className="send__progress">
-          {sentCount} of {entries.length} sent
+          {`${sentCount} of ${entries.length} sent`}
         </p>
         {allSent && (
           <p className="send__done">
@@ -194,7 +216,9 @@ export default function SendScreen({
             return (
               <li key={entry.name} className="gift-tag send-row">
                 <div className="send-row__main">
-                  <span className="send-row__name">{entry.name}</span>
+                  <span translate="no" className="send-row__name">
+                    {entry.name}
+                  </span>
                   <span className={entry.sent ? 'send-row__status is-sent' : 'send-row__status'}>
                     {notes.get(entry.name) ?? (entry.sent ? '✓ Sent' : 'Not sent yet')}
                   </span>
@@ -274,8 +298,7 @@ export default function SendScreen({
           </button>
         </div>
         <p id={warningId} className="send-footer__warning" aria-live="polite">
-          {confirming === 'new' && 'This clears every name from this phone. '}
-          {confirming !== null && OLD_LINKS_WARNING}
+          {warning}
         </p>
       </footer>
     </main>

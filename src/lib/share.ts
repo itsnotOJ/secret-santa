@@ -26,6 +26,7 @@ export async function copyText(text: string, nav: ShareCapable): Promise<SendOut
 export async function shareText(text: string, nav: ShareCapable): Promise<SendOutcome> {
   if (typeof nav.share === 'function') {
     try {
+      // No `url`: the link is in the text, and some apps would show it twice.
       await nav.share({ text });
       return 'shared';
     } catch (error) {

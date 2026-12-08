@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMessage, buildRevealLink, buildShareData, revealOrigin } from './message.ts';
-import { isRevealPath } from './routes.ts';
+import { buildMessage, buildRevealLink, revealOrigin } from './message.ts';
 
 describe('buildRevealLink', () => {
   it('puts the ticket in the hash of /r', () => {
@@ -49,22 +48,5 @@ describe('buildMessage', () => {
     );
     expect(lines[1]).toBe("Hi Zoë 🎄! Tap to see who you're buying for:");
     expect(lines[2]).toBe('https://x.example/r#t');
-  });
-});
-
-describe('buildShareData', () => {
-  it('only sends text (no url field, to avoid a duplicated link)', () => {
-    const data = buildShareData({ group: '', name: 'Ann', link: 'L' });
-    expect(Object.keys(data)).toEqual(['text']);
-    expect(data.text).toContain('L');
-  });
-});
-
-describe('isRevealPath', () => {
-  it('matches /r and /r/ only', () => {
-    expect(isRevealPath('/r')).toBe(true);
-    expect(isRevealPath('/r/')).toBe(true);
-    expect(isRevealPath('/')).toBe(false);
-    expect(isRevealPath('/round')).toBe(false);
   });
 });

@@ -7,10 +7,12 @@ import { createDraw } from '../lib/organise.ts';
 import type { ShareCapable } from '../lib/share.ts';
 import { createStorage, type AppStorage, type KeyValueStore } from '../lib/storage.ts';
 import Organise from './Organise.tsx';
+import SendScreen from './organiser/SendScreen.tsx';
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 function memoryStore(): KeyValueStore {
@@ -447,6 +449,26 @@ describe('review regressions', () => {
     expect(screen.queryByLabelText(/copy didn't work/i)).not.toBeInTheDocument();
   });
 
+  it('hides an open copy-by-hand box as soon as another tab replaces the draw', async () => {
+    const storage = await savedDrawStorage();
+    const nav: ShareCapable = {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    };
+    const { user } = renderOrganise({ storage, nav });
+    await user.click(screen.getByRole('button', { name: 'Send to Ann' }));
+    expect(screen.getByLabelText(/copy didn't work/i)).toBeInTheDocument();
+
+    const newer = await createDraw(
+      '',
+      ['Dee', 'Eve', 'Fay'].map((name) => ({ name, hints: '' })),
+    );
+    if (!newer.ok) throw new Error('crypto unavailable');
+    storage.saveDraw(newer.draw);
+    fireEvent(window, new StorageEvent('storage'));
+    expect(screen.getByText(/replaced in another tab/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/copy didn't work/i)).not.toBeInTheDocument();
+  });
+
   it('cannot undo past the 50-person cap', async () => {
     const storage = createStorage(memoryStore());
     storage.saveDraft({
@@ -526,5 +548,124 @@ describe('QA regressions (2026-12-07)', () => {
     await user.type(screen.getByLabelText('Add a name'), '   ');
     await user.click(shuffleButton());
     expect(await screen.findByText('0 of 3 sent')).toBeInTheDocument();
+  });
+});
+
+describe('release review', () => {
+  async function newerDraw() {
+    const people = ['Dee', 'Eve', 'Fay'].map((name) => ({ name, hints: '' }));
+    const result = await createDraw('', people);
+    if (!result.ok) throw new Error('crypto unavailable');
+    return result.draw;
+  }
+
+  it('refuses old links when the draw vanished first and was replaced later', async () => {
+    const storage = await savedDrawStorage();
+    const nav = makeNav();
+    const { user } = renderOrganise({ storage, nav });
+    storage.clearDraw(); // another tab taps Edit & reshuffle
+    await user.click(screen.getByRole('button', { name: 'Send to Ann' }));
+    expect(nav.share).toHaveBeenCalledTimes(1);
+
+    storage.saveDraw(await newerDraw()); // and then shuffles
+    await user.click(screen.getByRole('button', { name: 'Send to Ben' }));
+    expect(nav.share).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/replaced in another tab/i)).toBeInTheDocument();
+  });
+
+  it('Edit keeps the names when everything saved on the phone is gone', async () => {
+    const storage = await savedDrawStorage('Office');
+    const { user } = renderOrganise({ storage });
+    storage.clearAll();
+    await user.click(screen.getByRole('button', { name: 'Edit & reshuffle' }));
+    await confirmTap(user);
+    expect(within(peopleList()).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByLabelText('Group name (optional)')).toHaveValue('Office');
+  });
+
+  it('survives a browser translating the confirmation', async () => {
+    renderOrganise({ storage: await savedDrawStorage() });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'New draw' }));
+    // Chrome's translation swaps each text node for a <font> element.
+    const warning = screen.getByText(/clears every name/i);
+    for (const node of [...warning.childNodes]) {
+      const font = document.createElement('font');
+      font.textContent = 'traducido';
+      warning.replaceChild(font, node);
+    }
+    act(() => vi.advanceTimersByTime(4100));
+    expect(screen.getByRole('button', { name: 'New draw' })).toBeInTheDocument();
+    expect(warning).toBeEmptyDOMElement();
+  });
+
+  it.each(['Edit & reshuffle', 'New draw'])('%s warns about old links', async (name) => {
+    const { user } = renderOrganise({ storage: await savedDrawStorage() });
+    await user.click(screen.getByRole('button', { name }));
+    expect(
+      screen.getByText(
+        /will still open and show the old match\. Tell everyone which message is the new one\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('links to the public site, not the page it was opened on', async () => {
+    const storage = await savedDrawStorage();
+    const draw = storage.loadDraw();
+    if (!draw) throw new Error('no draw');
+    const nav = makeNav();
+    render(
+      <SendScreen
+        draw={draw}
+        storage={storage}
+        nav={nav}
+        siteUrl="https://santa.example"
+        focusHeadingOnMount={false}
+        saved
+        onEdit={vi.fn()}
+        onNewDraw={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send to Ann' }));
+    expect(nav.share.mock.calls[0]?.[0].text).toContain(
+      `\nhttps://santa.example/r#${draw.entries[0]?.ticket}\n`,
+    );
+  });
+
+  it('still says nothing is being saved on the Send screen', async () => {
+    const { user } = renderOrganise({ storage: createStorage(memoryStore(), false) });
+    await addNames(user, 'Ann', 'Ben', 'Cy');
+    await user.click(shuffleButton());
+    await screen.findByText('0 of 3 sent');
+    expect(screen.getByText(/this browser isn't saving anything/i)).toBeInTheDocument();
+  });
+
+  it('marks hints over 200 characters and blocks Shuffle', async () => {
+    const { user } = renderOrganise();
+    await addNames(user, 'Ann', 'Ben', 'Cy');
+    await user.click(screen.getByRole('button', { name: 'Add gift hints for Ann' }));
+    const field = screen.getByLabelText('Gift hints for Ann');
+    fireEvent.change(field, { target: { value: 'x'.repeat(201) } });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText(/hints can be up to 200 characters/)).toBeInTheDocument();
+    expect(shuffleButton()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('counts the group name the way the limit does, without extra spaces', () => {
+    renderOrganise();
+    fireEvent.change(screen.getByLabelText('Group name (optional)'), {
+      target: { value: `${'x'.repeat(30)}     ${'x'.repeat(29)}` },
+    });
+    expect(screen.getByText('60/60')).toBeInTheDocument();
+  });
+
+  it('recovers when encryption fails halfway through a shuffle', async () => {
+    const { user, storage } = renderOrganise();
+    await addNames(user, 'Ann', 'Ben', 'Cy');
+    vi.spyOn(crypto.subtle, 'encrypt').mockRejectedValue(new Error('broken'));
+    await user.click(shuffleButton());
+    expect(await screen.findByText(/can't make secret links/i)).toBeInTheDocument();
+    expect(shuffleButton()).toHaveTextContent('Shuffle & match');
+    expect(storage.loadDraw()).toBeNull();
   });
 });

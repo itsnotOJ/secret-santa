@@ -61,7 +61,7 @@ export default function Organise({ storage: injected, nav, cryptoSupported }: Pr
         saved={view.saved}
         onEdit={() => {
           if (switchedToNewerDraw(view.draw, view.saved)) return;
-          const draft = storage.loadDraftForEdit();
+          const draft = storage.loadDraftForEdit(view.draw);
           storage.clearDraw();
           setView({ screen: 'setup', draft, focus: true });
         }}

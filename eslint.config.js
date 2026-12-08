@@ -28,6 +28,13 @@ export default defineConfig([
           property: 'random',
           message: 'Use crypto.getRandomValues (see src/lib/random.ts).',
         },
+        ...['window', 'globalThis'].flatMap((object) =>
+          ['alert', 'confirm', 'prompt'].map((property) => ({
+            object,
+            property,
+            message: 'Use in-page UI, never a browser dialog.',
+          })),
+        ),
       ],
       'no-restricted-globals': [
         'error',

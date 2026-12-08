@@ -42,7 +42,7 @@ browser data deletes it.
 
 ## Local setup
 
-Requires Node 20.19+ (CI uses Node 24).
+Requires Node 24.15+ or 22.22.2+ (CI uses Node 24).
 
 ```sh
 npm install

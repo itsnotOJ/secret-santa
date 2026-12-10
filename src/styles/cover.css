@@ -120,6 +120,11 @@ body:has(.cover) {
   .cover__link {
     margin-top: var(--space-1);
   }
+
+  .cover p,
+  .cover__link {
+    line-height: 1.35;
+  }
 }
 
 /* Wide screens: the name and copy hang together below the ribbon, left of the tag. */
